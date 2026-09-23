@@ -65,3 +65,44 @@ class Budget {
     required this.month,
   });
 }
+
+/// Target tabungan (goals), mis. "Beli laptop".
+class Goal {
+  final String id;
+  final String name;
+  final int targetAmount; // target dalam rupiah
+  final int savedAmount; // sudah terkumpul
+  final DateTime? deadline; // tenggat opsional
+  final String icon; // emoji
+  final String color; // hex, mis. '#4C6FFF'
+  final DateTime createdAt;
+
+  const Goal({
+    required this.id,
+    required this.name,
+    required this.targetAmount,
+    this.savedAmount = 0,
+    this.deadline,
+    this.icon = '🎯',
+    this.color = '#4C6FFF',
+    required this.createdAt,
+  });
+
+  /// Rasio progres 0.0 - dst. (bisa > 1.0 kalau melebihi target).
+  double get ratio {
+    if (targetAmount <= 0) return 0;
+    return savedAmount / targetAmount;
+  }
+
+  /// Persentase progres (0 - 100+).
+  int get percent => (ratio * 100).round();
+
+  /// Sisa yang masih perlu dikumpulkan (minimal 0).
+  int get remaining {
+    final int r = targetAmount - savedAmount;
+    return r < 0 ? 0 : r;
+  }
+
+  /// Sudah tercapai target?
+  bool get isCompleted => savedAmount >= targetAmount;
+}

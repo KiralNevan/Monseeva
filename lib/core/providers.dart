@@ -4,6 +4,8 @@ import '../data/database/app_database.dart';
 import '../data/models.dart';
 import '../data/repositories/budget_repository.dart';
 import '../data/repositories/category_repository.dart';
+import '../data/repositories/goal_repository.dart';
+import '../data/repositories/settings_repository.dart';
 import '../data/repositories/transaction_repository.dart';
 
 /// Single instance database.
@@ -27,6 +29,18 @@ final Provider<CategoryRepository> categoryRepositoryProvider =
 final Provider<BudgetRepository> budgetRepositoryProvider =
     Provider<BudgetRepository>((ref) {
   return BudgetRepository(ref.watch(databaseProvider));
+});
+
+/// Repository goals.
+final Provider<GoalRepository> goalRepositoryProvider =
+    Provider<GoalRepository>((ref) {
+  return GoalRepository(ref.watch(databaseProvider));
+});
+
+/// Repository pengaturan aplikasi.
+final Provider<SettingsRepository> settingsRepositoryProvider =
+    Provider<SettingsRepository>((ref) {
+  return SettingsRepository(ref.watch(databaseProvider));
 });
 
 /// Aksi bootstrap saat user menekan "Mulai".
@@ -64,6 +78,15 @@ final StreamProvider<List<Budget>> allBudgetsProvider =
       .map((List<BudgetRow> rows) => rows.map(_mapBudget).toList());
 });
 
+/// Semua goal (untuk layar goals).
+final StreamProvider<List<Goal>> allGoalsProvider =
+    StreamProvider<List<Goal>>((ref) {
+  return ref
+      .watch(goalRepositoryProvider)
+      .watchAll()
+      .map((List<GoalRow> rows) => rows.map(_mapGoal).toList());
+});
+
 // ---- Mapper dari baris Drift ke model UI ----
 
 Category _mapCategory(CategoryRow r) => Category(
@@ -94,4 +117,15 @@ Budget _mapBudget(BudgetRow r) => Budget(
       amount: r.amount,
       year: r.year,
       month: r.month,
+    );
+
+Goal _mapGoal(GoalRow r) => Goal(
+      id: r.id,
+      name: r.name,
+      targetAmount: r.targetAmount,
+      savedAmount: r.savedAmount,
+      deadline: r.deadline,
+      icon: r.icon,
+      color: r.color,
+      createdAt: r.createdAt,
     );

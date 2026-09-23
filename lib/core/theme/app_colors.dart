@@ -21,6 +21,13 @@ class AppColors {
   
   // Borders
   static const borderLight = Color(0xFFECEEF4);   // Border halus
+
+  // Dark mode palette
+  static const darkBackground = Color(0xFF12141A); // Latar gelap
+  static const darkSurface = Color(0xFF1C1F27);    // Kartu gelap
+  static const darkBorder = Color(0xFF2A2E38);      // Border gelap
+  static const darkTextPrimary = Color(0xFFF3F4F8); // Teks utama terang
+  static const darkTextSecondary = Color(0xFF9BA1B0); // Teks sekunder
   
   // Gradient Colors
   static const gradientStart = Color(0xFF3FB984); // Hijau untuk gradient

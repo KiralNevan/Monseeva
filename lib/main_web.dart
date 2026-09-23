@@ -12,6 +12,7 @@ import 'package:intl/date_symbol_data_local.dart';
 
 import 'core/providers.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/theme_mode_provider.dart';
 import 'data/models.dart';
 import 'features/onboarding/onboarding_screen.dart';
 
@@ -95,6 +96,42 @@ List<Budget> _dummyBudgets() {
   ];
 }
 
+/// Goal dummy untuk preview web.
+List<Goal> _dummyGoals() {
+  final DateTime now = DateTime.now();
+  return [
+    Goal(
+      id: 'g1',
+      name: 'Beli Laptop',
+      targetAmount: 8000000,
+      savedAmount: 3200000,
+      deadline: DateTime(now.year, now.month + 4, 1),
+      icon: '💻',
+      color: '#4C6FFF',
+      createdAt: now,
+    ),
+    Goal(
+      id: 'g2',
+      name: 'Dana Liburan',
+      targetAmount: 2000000,
+      savedAmount: 500000,
+      deadline: DateTime(now.year + 1, 1, 1),
+      icon: '✈️',
+      color: '#3FB984',
+      createdAt: now,
+    ),
+    Goal(
+      id: 'g3',
+      name: 'Celengan Darurat',
+      targetAmount: 1000000,
+      savedAmount: 1000000,
+      icon: '💰',
+      color: '#F0679E',
+      createdAt: now,
+    ),
+  ];
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('id_ID', null);
@@ -106,6 +143,8 @@ void main() async {
         allTransactionsProvider
             .overrideWith((ref) => Stream.value(_dummyTransactions())),
         allBudgetsProvider.overrideWith((ref) => Stream.value(_dummyBudgets())),
+        allGoalsProvider.overrideWith((ref) => Stream.value(_dummyGoals())),
+        themeModeProvider.overrideWith((ref) => ThemeMode.light),
         bootstrapProvider.overrideWithValue(() async {}),
       ],
       child: const _WebPreviewApp(),

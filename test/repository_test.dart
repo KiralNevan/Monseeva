@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:monseeva/data/database/app_database.dart';
 import 'package:monseeva/data/repositories/budget_repository.dart';
 import 'package:monseeva/data/repositories/category_repository.dart';
+import 'package:monseeva/data/repositories/goal_repository.dart';
+import 'package:monseeva/data/repositories/settings_repository.dart';
 import 'package:monseeva/data/repositories/transaction_repository.dart';
 
 void main() {
@@ -10,12 +12,16 @@ void main() {
   late CategoryRepository cats;
   late TransactionRepository tx;
   late BudgetRepository budgets;
+  late GoalRepository goals;
+  late SettingsRepository settings;
 
   setUp(() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     cats = CategoryRepository(db);
     tx = TransactionRepository(db);
     budgets = BudgetRepository(db);
+    goals = GoalRepository(db);
+    settings = SettingsRepository(db);
   });
 
   tearDown(() async {
@@ -182,5 +188,134 @@ void main() {
     final List<BudgetRow> remaining = await budgets.byMonth(2025, 1);
     expect(remaining.length, 1);
     expect(remaining.single.categoryId, list[1].id);
+  });
+
+  // === Goal ===
+
+  test('goal: create menyimpan data & default', () async {
+    await goals.create(name: 'Beli Laptop', targetAmount: 8000000);
+
+    final List<GoalRow> all = await goals.all();
+    expect(all.length, 1);
+    expect(all.single.name, 'Beli Laptop');
+    expect(all.single.targetAmount, 8000000);
+    expect(all.single.savedAmount, 0);
+    expect(all.single.icon, '🎯');
+    expect(all.single.color, '#4C6FFF');
+    expect(all.single.deletedAt, isNull);
+  });
+
+  test('goal: update mengubah nama & target', () async {
+    final String id = await goals.create(name: 'Liburan', targetAmount: 1000000);
+
+    await goals.update(id, name: 'Liburan Bali', targetAmount: 2000000);
+    final GoalRow row = (await goals.all()).single;
+    expect(row.name, 'Liburan Bali');
+    expect(row.targetAmount, 2000000);
+  });
+
+  test('goal: update dengan clearDeadline menghapus tenggat', () async {
+    final String id = await goals.create(
+      name: 'Motor',
+      targetAmount: 5000000,
+      deadline: DateTime(2026, 1, 1),
+    );
+    expect((await goals.all()).single.deadline, isNotNull);
+
+    await goals.update(id, clearDeadline: true);
+    expect((await goals.all()).single.deadline, isNull);
+  });
+
+  test('goal: addToSaved menambah nominal terkumpul', () async {
+    final String id = await goals.create(name: 'Nabung', targetAmount: 1000000);
+
+    await goals.addToSaved(id, 250000);
+    expect((await goals.all()).single.savedAmount, 250000);
+
+    await goals.addToSaved(id, 100000);
+    expect((await goals.all()).single.savedAmount, 350000);
+  });
+
+  test('goal: addToSaved tidak pernah negatif', () async {
+    final String id = await goals.create(name: 'Nabung', targetAmount: 1000000);
+
+    await goals.addToSaved(id, 50000);
+    await goals.addToSaved(id, -999999);
+    expect((await goals.all()).single.savedAmount, 0);
+  });
+
+  test('goal: delete menyembunyikan goal (soft delete)', () async {
+    final String id = await goals.create(name: 'Hapus Aku', targetAmount: 1000);
+
+    await goals.delete(id);
+    expect(await goals.all(), isEmpty);
+  });
+
+  test('goal: watchAll mengirim update terbaru', () async {
+    final String id = await goals.create(name: 'Stream', targetAmount: 1000);
+
+    final Future<List<GoalRow>> first = goals.watchAll().first;
+    expect((await first).single.id, id);
+
+    await goals.addToSaved(id, 1000);
+    final List<GoalRow> after = await goals.watchAll().first;
+    expect(after.single.savedAmount, 1000);
+  });
+
+  // === Settings ===
+
+  test('settings: set & get value', () async {
+    expect(await settings.get(SettingsRepository.keyThemeMode), isNull);
+
+    await settings.set(SettingsRepository.keyThemeMode, 'dark');
+    expect(await settings.get(SettingsRepository.keyThemeMode), 'dark');
+  });
+
+  test('settings: set menimpa nilai lama', () async {
+    await settings.set(SettingsRepository.keyThemeMode, 'light');
+    await settings.set(SettingsRepository.keyThemeMode, 'dark');
+    expect(await settings.get(SettingsRepository.keyThemeMode), 'dark');
+  });
+
+  test('settings: watch mengirim perubahan', () async {
+    await settings.set(SettingsRepository.keyThemeMode, 'light');
+
+    final Stream<String?> stream = settings
+        .watch(SettingsRepository.keyThemeMode);
+    expect(await stream.first, 'light');
+
+    await settings.set(SettingsRepository.keyThemeMode, 'dark');
+    expect(await stream.first, 'dark');
+  });
+
+  test('settings: clearAllData menghapus transaksi, budget & goal', () async {
+    await cats.seedDefaultsIfEmpty();
+    final CategoryRow cat = (await cats.all()).first;
+
+    await tx.create(
+      type: 'expense',
+      amount: 15000,
+      categoryId: cat.id,
+      date: DateTime.now(),
+    );
+    await budgets.setBudget(
+      categoryId: cat.id,
+      amount: 500000,
+      year: 2025,
+      month: 1,
+    );
+    await goals.create(name: 'Goal', targetAmount: 1000000);
+
+    expect((await tx.all()).length, 1);
+    expect((await budgets.byMonth(2025, 1)).length, 1);
+    expect((await goals.all()).length, 1);
+
+    await settings.clearAllData();
+
+    expect(await tx.all(), isEmpty);
+    expect(await budgets.byMonth(2025, 1), isEmpty);
+    expect(await goals.all(), isEmpty);
+    // Kategori tidak ikut terhapus.
+    expect((await cats.all()).length, 9);
   });
 }

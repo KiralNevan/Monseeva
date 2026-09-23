@@ -1,0 +1,93 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:monseeva/data/database/app_database.dart';
+import 'package:monseeva/data/repositories/goal_repository.dart';
+import 'package:monseeva/data/repositories/transaction_repository.dart';
+
+/// Migrasi v1 -> v2 harus menambah tabel `goals` tanpa menghilangkan data lama.
+///
+/// Kita simulasikan DB versi 1 (schema lama tanpa goals) lalu membuka
+/// [AppDatabase] di atasnya; onUpgrade seharusnya menjalankan createTable(goals).
+void main() {
+  test('migrasi v1 -> v2 menambah tabel goals & menyimpan data lama', () async {
+    final QueryExecutor executor = NativeDatabase.memory(
+      setup: (database) {
+        // Replika schema v1: categories, transactions, budgets, app_settings.
+        database.execute('''
+          CREATE TABLE categories (
+            id TEXT NOT NULL PRIMARY KEY,
+            name TEXT NOT NULL,
+            icon TEXT NOT NULL,
+            color TEXT NOT NULL,
+            type TEXT NOT NULL DEFAULT 'expense',
+            is_default INTEGER NOT NULL DEFAULT 0,
+            is_archived INTEGER NOT NULL DEFAULT 0,
+            created_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now'))
+          )
+        ''');
+        database.execute('''
+          CREATE TABLE transactions (
+            id TEXT NOT NULL PRIMARY KEY,
+            type TEXT NOT NULL,
+            amount INTEGER NOT NULL,
+            category_id TEXT NOT NULL,
+            note TEXT NOT NULL DEFAULT '',
+            date INTEGER NOT NULL,
+            created_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),
+            updated_at INTEGER,
+            deleted_at INTEGER,
+            sync_status TEXT NOT NULL DEFAULT 'local'
+          )
+        ''');
+        database.execute('''
+          CREATE TABLE budgets (
+            id TEXT NOT NULL PRIMARY KEY,
+            category_id TEXT NOT NULL,
+            amount INTEGER NOT NULL,
+            year INTEGER NOT NULL,
+            month INTEGER NOT NULL,
+            created_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),
+            updated_at INTEGER,
+            UNIQUE (category_id, year, month)
+          )
+        ''');
+        database.execute('''
+          CREATE TABLE app_settings (
+            key TEXT NOT NULL PRIMARY KEY,
+            value TEXT NOT NULL,
+            updated_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now'))
+          )
+        ''');
+        // Seed satu kategori & satu transaksi sebagai "data lama".
+        database.execute(
+          'INSERT INTO categories (id, name, icon, color, type) '
+          "VALUES ('c1', 'Makan/Minum', '🍜', '#FF0000', 'expense')",
+        );
+        database.execute(
+          'INSERT INTO transactions (id, type, amount, category_id, note, date) '
+          "VALUES ('t1', 'expense', 25000, 'c1', 'seblak', 1735689600000)",
+        );
+        database.execute('PRAGMA user_version = 1');
+      },
+    );
+
+    // Buka DB dengan versi 2 -> trigger onUpgrade (createTable goals).
+    final AppDatabase migrated = AppDatabase.forTesting(executor);
+
+    // Data lama tetap ada.
+    final List<TransactionRow> oldTx =
+        await TransactionRepository(migrated).all();
+    expect(oldTx.length, 1);
+    expect(oldTx.single.amount, 25000);
+
+    // Tabel goals sudah ada & bisa dipakai.
+    final GoalRepository goals = GoalRepository(migrated);
+    await goals.create(name: 'Laptop', targetAmount: 8000000);
+    final List<GoalRow> created = await goals.all();
+    expect(created.length, 1);
+    expect(created.single.name, 'Laptop');
+
+    await migrated.close();
+  });
+}

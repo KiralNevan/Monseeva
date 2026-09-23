@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/insight_engine.dart';
 import '../core/providers.dart';
 import '../data/models.dart';
 
@@ -201,4 +202,25 @@ final Provider<List<BudgetStatus>> budgetStatusProvider =
   // Yang paling kritis (rasio tertinggi) tampil lebih dulu.
   result.sort((BudgetStatus a, BudgetStatus b) => b.ratio.compareTo(a.ratio));
   return result;
+});
+
+/// Insight otomatis untuk dashboard.
+///
+/// Dihitung ulang setiap kali ringkasan bulan, status budget, atau daftar
+/// transaksi berubah.
+final Provider<List<Insight>> insightsProvider = Provider<List<Insight>>((ref) {
+  final MonthSummary summary = ref.watch(monthSummaryProvider);
+  final List<BudgetStatus> budgets = ref.watch(budgetStatusProvider);
+  final MonthKey key = ref.watch(selectedMonthProvider);
+  final List<Transaction> tx = ref.watch(allTransactionsProvider).maybeWhen(
+        data: (List<Transaction> t) => t,
+        orElse: () => const <Transaction>[],
+      );
+
+  return InsightEngine.generate(
+    summary: summary,
+    budgets: budgets,
+    transactions: tx,
+    key: key,
+  );
 });

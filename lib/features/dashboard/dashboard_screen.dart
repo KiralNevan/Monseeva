@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/insight_engine.dart';
 import '../../core/providers.dart';
 import '../../core/summary_providers.dart';
 import '../../core/theme/app_colors.dart';
@@ -8,9 +9,11 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/donut_breakdown.dart';
 import '../../core/widgets/hero_balance_card.dart';
+import '../../core/widgets/insight_card.dart';
 import '../../core/widgets/metric_card.dart';
 import '../../core/widgets/pill_toggle.dart';
 import '../../data/models.dart';
+import '../settings/settings_screen.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -18,6 +21,7 @@ class DashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final MonthSummary summary = ref.watch(monthSummaryProvider);
+    final List<Insight> insights = ref.watch(insightsProvider);
     final AsyncValue<List<Category>> catAsync =
         ref.watch(categoriesProvider);
     final AsyncValue<List<Transaction>> txAsync =
@@ -40,10 +44,14 @@ class DashboardScreen extends ConsumerWidget {
             100,
           ),
           children: [
-            _header(ref, subtitle),
+            _header(context, ref, subtitle),
             const SizedBox(height: AppSpacing.lg),
             HeroBalanceCard(amount: summary.dailySafe, subtitle: subtitle),
             const SizedBox(height: AppSpacing.base),
+            if (insights.isNotEmpty) ...[
+              InsightCard(insights: insights),
+              const SizedBox(height: AppSpacing.base),
+            ],
             Row(
               children: [
                 Expanded(
@@ -98,14 +106,14 @@ class DashboardScreen extends ConsumerWidget {
     );
   }
 
-  Widget _header(WidgetRef ref, String subtitle) {
+  Widget _header(BuildContext context, WidgetRef ref, String subtitle) {
     return Row(
       children: [
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Hai!', style: AppTypography.pageTitle),
+              const Text('Hai!', style: AppTypography.pageTitle),
               const SizedBox(height: 2),
               Text(
                 'Yuk atur uangmu hari ini',
@@ -115,10 +123,25 @@ class DashboardScreen extends ConsumerWidget {
             ],
           ),
         ),
-        CircleAvatar(
-          radius: 22,
-          backgroundColor: AppColors.primaryLight,
-          child: const Icon(Icons.person_outline, color: AppColors.primary),
+        Material(
+          color: AppColors.primaryLight,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (BuildContext context) => const SettingsScreen(),
+              ),
+            ),
+            child: const Padding(
+              padding: EdgeInsets.all(10),
+              child: Icon(
+                Icons.settings_outlined,
+                color: AppColors.primary,
+                size: 24,
+              ),
+            ),
+          ),
         ),
       ],
     );

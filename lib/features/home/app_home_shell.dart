@@ -6,6 +6,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../budget/budget_screen.dart';
 import '../dashboard/dashboard_screen.dart';
+import '../goals/goals_screen.dart';
 import '../history/history_screen.dart';
 import '../transactions/input_sheet.dart';
 
@@ -28,6 +29,7 @@ class _AppHomeShellState extends ConsumerState<AppHomeShell> {
         children: const [
           DashboardScreen(),
           BudgetScreen(),
+          GoalsScreen(),
           HistoryScreen(),
         ],
       ),
@@ -69,11 +71,18 @@ class _AppHomeShellState extends ConsumerState<AppHomeShell> {
             ),
             const SizedBox(width: 48),
             _NavItem(
+              icon: Icons.flag_outlined,
+              activeIcon: Icons.flag,
+              label: 'Target',
+              active: _index == 2,
+              onTap: () => setState(() => _index = 2),
+            ),
+            _NavItem(
               icon: Icons.receipt_long_outlined,
               activeIcon: Icons.receipt_long,
               label: 'Riwayat',
-              active: _index == 2,
-              onTap: () => setState(() => _index = 2),
+              active: _index == 3,
+              onTap: () => setState(() => _index = 3),
             ),
           ],
         ),

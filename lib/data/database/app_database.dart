@@ -82,7 +82,32 @@ class AppSettings extends Table {
   Set<Column> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [Categories, Transactions, Budgets, AppSettings])
+/// Target tabungan (goals), mis. "Beli laptop Rp8.000.000".
+///
+/// Satu baris = satu goal. Progres dihitung dari [savedAmount] / [targetAmount].
+@DataClassName('GoalRow')
+class Goals extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  /// Nominal target (selalu positif, dalam rupiah).
+  IntColumn get targetAmount => integer()();
+  /// Nominal yang sudah terkumpul (default 0).
+  IntColumn get savedAmount => integer().withDefault(const Constant(0))();
+  /// Tenggat opsional.
+  DateTimeColumn get deadline => dateTime().nullable()();
+  TextColumn get icon => text().withDefault(const Constant('🎯'))();
+  TextColumn get color => text().withDefault(const Constant('#4C6FFF'))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+  /// 'local' | 'synced' | 'pendingDelete'
+  TextColumn get syncStatus => text().withDefault(const Constant('local'))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [Categories, Transactions, Budgets, AppSettings, Goals])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
@@ -90,12 +115,18 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
           await m.createAll();
+        },
+        onUpgrade: (m, int from, int to) async {
+          // v1 -> v2: tambah tabel Goals. Aditif, data lama tetap aman.
+          if (from < 2) {
+            await m.createTable(goals);
+          }
         },
       );
 }
