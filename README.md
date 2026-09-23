@@ -1,0 +1,182 @@
+# Monseeva 💰
+
+Aplikasi pencatat keuangan sederhana untuk mahasiswa yang baru belajar mengelola uang saku.
+
+[![Flutter](https://img.shields.io/badge/Flutter-3.24+-blue.svg)](https://flutter.dev)
+[![Dart](https://img.shields.io/badge/Dart-3.5+-orange.svg)](https://dart.dev)
+
+---
+
+## 📱 About
+
+**Monseeva** membantu mahasiswa membangun kesadaran finansial sejak dini dengan cara yang mudah, menyenangkan, dan tidak menghakimi. Aplikasi ini fokus pada **kemudahan penggunaan** - catat transaksi di bawah 5 detik!
+
+### ✨ Key Features
+
+- ✅ Catat transaksi < 5 detik (keypad cepat + preset nominal)
+- ✅ Dashboard dengan "Uang aman per hari" 
+- ✅ Kategori default anak kos (makan, transport, kos, dll)
+- ✅ Riwayat transaksi terfilter per bulan & kategori
+- ✅ Offline-first (semua data tersimpan lokal di HP)
+- ✅ Tidak perlu login/account
+- ✅ Bahasa Indonesia friendly
+
+---
+
+## 🎯 Target User
+
+- Mahasiswa S1 yang belum punya kebiasaan mencatat pengeluaran
+- Uang saku rutin dari orang tua/kiriman
+- Membutuhkan reminder sederhana dan insight tanpa jargon rumit
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Flutter SDK >= 3.24.0
+- Dart SDK >= 3.5.0
+- Android Studio / VS Code with Flutter extension
+- Emulator atau device Android/iOS
+
+### Installation
+
+```bash
+# Clone repository (jika sudah ada)
+cd C:\Users\Kiral\Monseeva
+
+# Install dependencies
+flutter pub get
+
+# Run on connected device/emulator
+flutter run
+```
+
+### Build APK (Android)
+
+```bash
+flutter build apk --release
+```
+
+Output akan tersedia di:
+```
+build/app/outputs/flutter-apk/app-release.apk
+```
+
+---
+
+## 📂 Project Structure
+
+```
+monseeva/
+├── lib/
+│   ├── core/
+│   │   ├── theme/              # App colors, typography, spacing
+│   │   ├── widgets/            # Reusable UI components
+│   │   ├── utils/              # Formatters & helpers
+│   │   └── constants/          # App-wide constants
+│   ├── data/
+│   │   ├── database/           # Drift SQLite database
+│   │   │   ├── app_database.dart
+│   │   │   └── schema/         # Table definitions
+│   │   └── repositories/       # Data access layer
+│   └── main.dart               # Entry point
+├── assets/                     # Fonts, images (future)
+├── prd.md                      # Product Requirements Document
+├── design.md                   # Design specification
+└── todo.md                     # Development task list
+```
+
+---
+
+## 🛠 Tech Stack
+
+| Category | Technology |
+|----------|------------|
+| Framework | Flutter 3.24+ |
+| State Management | Riverpod 2.4 |
+| Database | Drift (SQLite) |
+| Charts | fl_chart |
+| Localization | intl (id_ID) |
+| Icons | Google Fonts (Plus Jakarta Sans) |
+
+---
+
+## 📋 Roadmap
+
+### Phase 1 - MVP (Week 1-2) ✅ Done
+- [x] Project setup & folder structure
+- [x] Theme system (colors, typography)
+- [x] Database layer (Drift tables + seed)
+- [x] Core widgets (MetricCard, HeroBalanceCard, DonutBreakdown)
+- [x] Dashboard screen (UI only, no real data yet)
+- [x] Transaction input bottom sheet
+- [x] History screen
+
+### Phase 2 - Integration (Week 3-4) ✅ Done
+- [x] Connect UI ↔ Database
+- [x] CRUD transactions fully functional
+- [x] Monthly statistics & trends
+- [x] Edit/Delete transactions
+- [x] Polish & UX improvements
+
+### Phase 3 - Beta Testing (Week 5)
+- [ ] Internal testing with 10-20 beta users
+- [ ] Collect feedback
+- [ ] Bug fixes based on feedback
+
+### Phase 4 - V1.1 Release
+- [x] Budget per kategori
+- [ ] Smart insights (kalimat bahasa Indonesia)
+- [ ] Pengingat harian
+- [ ] Target menabung (goals)
+- [ ] Export CSV backup
+
+---
+
+## 🎨 Design System
+
+Aplikasi mengadopsi gaya modern SaaS dengan penyesuaian untuk audiens muda:
+
+- **Base Color:** Biru santai (#4C6FFF)
+- **Gradient Accents:** Hijau → Pink → Ungu
+- **Typography:** Plus Jakarta Sans (modern, readable)
+- **Cards:** Rounded corners, soft shadows
+- **Numbers:** Large, bold for emphasis
+
+See [`design.md`](./design.md) untuk spesifikasi lengkap.
+
+---
+
+## 📖 Documentation
+
+| File | Description |
+|------|-------------|
+| [`prd.md`](./prd.md) | Product Requirements Document - fitur & user stories |
+| [`design.md`](./design.md) | Design specification - warna, tipografi, komponen |
+| [`todo.md`](./todo.md) | Development task list - progress tracking |
+
+---
+
+## 👤 Author
+
+**Kiral** - Initial work
+
+---
+
+## 📝 License
+
+This project is created for educational and portfolio purposes.
+
+---
+
+## 🙏 Acknowledgments
+
+- Font: [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) by Ryoichi Tsukimoto
+- Inspiration: Upstream SaaS mobile app design
+- Community: Flutter Indonesia Discord
+
+---
+
+**Built with ❤️ for Indonesian students**

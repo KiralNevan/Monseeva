@@ -1,0 +1,97 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/database/app_database.dart';
+import '../data/models.dart';
+import '../data/repositories/budget_repository.dart';
+import '../data/repositories/category_repository.dart';
+import '../data/repositories/transaction_repository.dart';
+
+/// Single instance database.
+final Provider<AppDatabase> databaseProvider = Provider<AppDatabase>((ref) {
+  return AppDatabase();
+});
+
+/// Repository transaksi.
+final Provider<TransactionRepository> transactionRepositoryProvider =
+    Provider<TransactionRepository>((ref) {
+  return TransactionRepository(ref.watch(databaseProvider));
+});
+
+/// Repository kategori.
+final Provider<CategoryRepository> categoryRepositoryProvider =
+    Provider<CategoryRepository>((ref) {
+  return CategoryRepository(ref.watch(databaseProvider));
+});
+
+/// Repository budget.
+final Provider<BudgetRepository> budgetRepositoryProvider =
+    Provider<BudgetRepository>((ref) {
+  return BudgetRepository(ref.watch(databaseProvider));
+});
+
+/// Aksi bootstrap saat user menekan "Mulai".
+/// Di aplikasi asli: seed kategori default ke database.
+/// Di web (preview): di-override jadi no-op.
+final Provider<Future<void> Function()> bootstrapProvider =
+    Provider<Future<void> Function()>((ref) {
+  return () => ref.read(categoryRepositoryProvider).seedDefaultsIfEmpty();
+});
+
+/// Daftar kategori.
+final StreamProvider<List<Category>> categoriesProvider =
+    StreamProvider<List<Category>>((ref) {
+  return ref
+      .watch(categoryRepositoryProvider)
+      .watchAll()
+      .map((List<CategoryRow> rows) => rows.map(_mapCategory).toList());
+});
+
+/// Semua transaksi (untuk dashboard & riwayat).
+final StreamProvider<List<Transaction>> allTransactionsProvider =
+    StreamProvider<List<Transaction>>((ref) {
+  return ref
+      .watch(transactionRepositoryProvider)
+      .watchAll()
+      .map((List<TransactionRow> rows) => rows.map(_mapTransaction).toList());
+});
+
+/// Semua budget (untuk dashboard & layar budget).
+final StreamProvider<List<Budget>> allBudgetsProvider =
+    StreamProvider<List<Budget>>((ref) {
+  return ref
+      .watch(budgetRepositoryProvider)
+      .watchAll()
+      .map((List<BudgetRow> rows) => rows.map(_mapBudget).toList());
+});
+
+// ---- Mapper dari baris Drift ke model UI ----
+
+Category _mapCategory(CategoryRow r) => Category(
+      id: r.id,
+      name: r.name,
+      icon: r.icon,
+      color: r.color,
+      type: r.type,
+      isDefault: r.isDefault,
+      isArchived: r.isArchived,
+      createdAt: r.createdAt,
+    );
+
+Transaction _mapTransaction(TransactionRow r) => Transaction(
+      id: r.id,
+      type: r.type,
+      amount: r.amount,
+      categoryId: r.categoryId,
+      note: r.note,
+      date: r.date,
+      createdAt: r.createdAt,
+      syncStatus: r.syncStatus,
+    );
+
+Budget _mapBudget(BudgetRow r) => Budget(
+      id: r.id,
+      categoryId: r.categoryId,
+      amount: r.amount,
+      year: r.year,
+      month: r.month,
+    );

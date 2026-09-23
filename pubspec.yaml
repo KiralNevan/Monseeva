@@ -1,0 +1,72 @@
+name: monseeva
+description: Aplikasi pencatat keuangan untuk mahasiswa - offline first dengan Flutter
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.5.0
+  flutter: ^3.24.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # State Management
+  flutter_riverpod: ^2.4.9
+  
+  # Database (Offline-first)
+  drift: ^2.21.0
+  drift_flutter: ^0.2.1
+  sqlite3_flutter_libs: ^0.5.21
+  path_provider: ^2.1.2
+  path: ^1.8.3
+  
+  # Local Notifications
+  flutter_local_notifications: ^17.2.1
+  
+  # Charts & UI Components
+  fl_chart: ^0.69.0
+  
+  # Utilities
+  intl: ^0.19.0        # Format Rupiah, locale
+  uuid: ^4.3.3          # UUID generation
+  cupertino_icons: ^1.0.8
+  
+  # Image & Icons
+  google_fonts: ^6.1.0
+  cached_network_image: ^3.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  
+  # Code Generation
+  build_runner: ^2.4.8
+  drift_dev: ^2.21.0
+  matcher: ^0.12.16
+
+flutter:
+  uses-material-design: true
+  
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/PlusJakartaSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
+          weight: 700
+  
+  # Asset gambar aplikasi (logo optimasi).
+  # Catatan: folder assets/raw/ sengaja TIDAK didaftarkan agar tidak
+  # ikut ter-bundle ke aplikasi (hanya dipakai untuk simpan master).
+  assets:
+    - assets/monseeva_logo.png
+
+analyzer:
+  plugins:
+    - drift

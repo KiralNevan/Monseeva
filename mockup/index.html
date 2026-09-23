@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monseeva - Design Mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#4C6FFF;
+    --primary-light:#E8EDFF;
+    --bg:#F5F7FB;
+    --surface:#FFFFFF;
+    --text:#16181D;
+    --muted:#8A90A2;
+    --border:#ECEEF4;
+    --grad-start:#3FB984;
+    --grad-mid:#F0679E;
+    --grad-end:#9B6DFF;
+    --income:#3FB984;
+    --expense:#F0679E;
+    --good:#3FA672;
+    --bad:#E07A5F;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Plus Jakarta Sans',sans-serif;
+    background:#e9edf5;
+    color:var(--text);
+    padding:40px 20px 80px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  h1.page-title{font-size:26px;font-weight:800;margin-bottom:6px;}
+  p.page-sub{color:var(--muted);margin-bottom:36px;font-size:14px;}
+  .row{
+    display:flex;flex-wrap:wrap;gap:34px;justify-content:center;align-items:flex-start;
+  }
+  .phone-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;}
+  .phone-label{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;}
+  .phone{
+    width:340px;height:700px;background:var(--surface);
+    border-radius:36px;border:10px solid #10131a;
+    box-shadow:0 24px 60px rgba(20,30,60,.22);
+    overflow:hidden;position:relative;
+    display:flex;flex-direction:column;
+  }
+  .status-bar{
+    height:26px;flex:0 0 26px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 20px;font-size:11px;font-weight:600;color:var(--text);
+  }
+  .notch{
+    position:absolute;top:6px;left:50%;transform:translateX(-50%);
+    width:90px;height:20px;background:#10131a;border-radius:14px;z-index:20;
+  }
+  .screen{
+    flex:1;background:var(--bg);overflow-y:auto;padding:8px 18px 90px;
+    scrollbar-width:none;
+  }
+  .screen::-webkit-scrollbar{display:none;}
+
+  /* header */
+  .hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 2px 14px;}
+  .hdr .greet{font-size:20px;font-weight:800;}
+  .hdr .greet small{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:2px;}
+  .avatar{width:42px;height:42px;border-radius:50%;background:var(--primary-light);
+    display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:18px;}
+
+  /* hero */
+  .hero{
+    border-radius:20px;padding:18px 20px;color:#fff;
+    background:linear-gradient(135deg,var(--grad-start) 0%,var(--grad-mid) 50%,var(--grad-end) 100%);
+    box-shadow:0 14px 30px rgba(63,185,132,.28);
+    margin-bottom:14px;
+  }
+  .hero .t{font-size:13px;font-weight:600;opacity:.95;}
+  .hero .amt{font-size:34px;font-weight:800;letter-spacing:-.5px;margin:12px 0 8px;}
+  .hero .sub{font-size:11.5px;opacity:.9;}
+
+  /* metrics */
+  .metrics{display:flex;gap:12px;margin-bottom:14px;}
+  .metric{
+    flex:1;background:var(--surface);border-radius:18px;padding:14px 16px;
+    box-shadow:0 10px 24px rgba(20,30,60,.06);
+  }
+  .metric .lbl{font-size:11px;font-weight:600;color:var(--muted);}
+  .metric .val{font-size:19px;font-weight:800;margin:10px 0 8px;}
+  .badge{
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:999px;
+  }
+  .badge.good{background:rgba(63,166,114,.12);color:var(--good);}
+  .badge.bad{background:rgba(224,122,95,.12);color:var(--bad);}
+
+  /* pill toggle */
+  .pill{
+    display:flex;background:var(--primary-light);border-radius:999px;padding:4px;margin-bottom:14px;
+  }
+  .pill div{
+    flex:1;text-align:center;font-size:12px;font-weight:600;padding:8px;border-radius:999px;color:var(--muted);
+  }
+  .pill div.on{background:var(--primary);color:#fff;}
+
+  /* card generic */
+  .card{background:var(--surface);border-radius:20px;padding:18px;box-shadow:0 14px 30px rgba(20,30,60,.06);margin-bottom:14px;}
+  .card .ct{font-size:14px;font-weight:700;margin-bottom:14px;}
+
+  /* donut */
+  .donut-row{display:flex;align-items:center;gap:16px;}
+  .donut{
+    width:118px;height:118px;border-radius:50%;flex:0 0 118px;
+    background:conic-gradient(
+      #F2B84B 0 34%, #4C6FFF 34% 51%, #E07A5F 51% 69%,
+      #8B7CF6 69% 86%, #9CA3AF 86% 100%);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .donut::after{content:'';width:66px;height:66px;border-radius:50%;background:var(--surface);}
+  .legend{flex:1;display:flex;flex-direction:column;gap:9px;}
+  .lg{display:flex;align-items:center;font-size:12px;}
+  .lg .dot{width:10px;height:10px;border-radius:50%;margin-right:8px;}
+  .lg .nm{flex:1;color:var(--text);}
+  .lg .pc{color:var(--muted);font-weight:600;font-size:11px;}
+
+  /* transaction list */
+  .tx{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:0 8px 18px rgba(20,30,60,.05);}
+  .tx .ico{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 40px;}
+  .tx .info{flex:1;}
+  .tx .nm{font-size:13.5px;font-weight:700;}
+  .tx .nt{font-size:11px;color:var(--muted);margin-top:2px;}
+  .tx .am{font-size:14px;font-weight:800;}
+  .date-hdr{display:flex;justify-content:space-between;align-items:center;padding:6px 4px;font-size:12px;font-weight:700;color:var(--text);}
+  .date-hdr span:last-child{color:var(--muted);font-weight:600;font-size:11px;}
+
+  /* input sheet */
+  .sheet-hint{
+    font-size:12px;font-weight:700;color:var(--muted);text-align:center;margin-bottom:6px;
+  }
+  .type-toggle{display:flex;background:var(--primary-light);border-radius:999px;padding:4px;margin-bottom:16px;}
+  .type-toggle div{flex:1;text-align:center;font-size:12px;font-weight:600;padding:9px;border-radius:999px;color:var(--muted);}
+  .type-toggle div.on{background:var(--primary);color:#fff;}
+
+  .amt-box{margin-bottom:8px;}
+  .amt-box .l{font-size:11px;font-weight:600;color:var(--muted);}
+  .amt-box .v{font-size:30px;font-weight:800;margin-top:4px;}
+  .divider{height:1px;background:var(--border);margin:14px 0;}
+
+  .cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+  .cat{border-radius:16px;padding:10px 4px;text-align:center;background:var(--bg);}
+  .cat.on{border:2px solid var(--primary);background:var(--primary-light);}
+  .cat .e{font-size:22px;}
+  .cat .n{font-size:9px;font-weight:600;margin-top:4px;line-height:1.15;}
+
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+  .preset{background:var(--primary-light);color:var(--primary);font-size:11px;font-weight:700;padding:7px 12px;border-radius:999px;}
+
+  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+  .keypad div{background:var(--bg);border-radius:12px;text-align:center;padding:13px 0;font-size:17px;font-weight:700;}
+
+  .btn-primary{background:var(--primary);color:#fff;text-align:center;font-weight:700;font-size:14px;padding:15px;border-radius:16px;}
+
+  /* onboarding */
+  .onb{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;padding:20px;gap:10px;}
+  .onb .logo{
+    width:110px;height:110px;border-radius:30px;
+    background:linear-gradient(135deg,var(--grad-start),var(--grad-end));
+    display:flex;align-items:center;justify-content:center;font-size:52px;
+    box-shadow:0 18px 34px rgba(63,185,132,.3);
+  }
+  .onb h2{font-size:30px;font-weight:800;margin-top:16px;}
+  .onb p{color:var(--muted);font-size:14px;line-height:1.5;}
+  .dots{display:flex;gap:6px;margin-top:22px;}
+  .dots i{width:8px;height:8px;border-radius:999px;background:var(--border);}
+  .dots i.on{width:22px;background:var(--primary);}
+
+  /* bottom nav */
+  .nav{
+    position:absolute;bottom:0;left:0;right:0;height:64px;background:var(--surface);
+    border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;
+  }
+  .nav .item{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:600;color:var(--muted);}
+  .nav .item.on{color:var(--primary);}
+  .nav .item .i{font-size:18px;}
+  .nav .fab{
+    position:absolute;top:-24px;left:50%;transform:translateX(-50%);
+    width:56px;height:56px;border-radius:50%;background:var(--primary);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:300;
+    box-shadow:0 12px 24px rgba(76,111,255,.45);
+  }
+</style>
+</head>
+<body>
+  <h1 class="page-title">Monseeva — Design Mockup</h1>
+  <p class="page-sub">Preview visual 4 layar utama · gaya mengikuti referensi Upstream · biru santai + gradient hijau-pink-ungu</p>
+
+  <div class="row">
+
+    <!-- ONBOARDING -->
+    <div class="phone-wrap">
+      <div class="phone-label">Onboarding</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="status-bar"><span>9:41</span><span>··· ⏻</span></div>
+        <div class="screen">
+          <div class="onb">
+            <div class="logo">💰</div>
+            <h2>Monseeva</h2>
+            <p>Kelola keuanganmu<br>jadi lebih santai</p>
+            <div class="dots"><i class="on"></i><i></i><i></i></div>
+          </div>
+        </div>
+        <div style="padding:0 24px 24px;">
+          <div class="btn-primary">Lanjut</div>
+          <p style="text-align:center;font-size:10px;color:var(--muted);margin-top:10px;">Gratis selamanya • Data aman di HP kamu</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="phone-wrap">
+      <div class="phone-label">Dashboard</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="status-bar"><span>9:41</span><span>··· ⏻</span></div>
+        <div class="screen">
+          <div class="hdr">
+            <div class="greet">Hai 👋<small>Yuk atur uangmu hari ini</small></div>
+            <div class="avatar">👤</div>
+          </div>
+
+          <div class="hero">
+            <div class="t">Uang aman hari ini</div>
+            <div class="amt">Rp 23.450</div>
+            <div class="sub">Sisa 12 hari lagi bulan ini</div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric">
+              <div class="lbl">Total Masuk</div>
+              <div class="val">Rp 2.500.000</div>
+              <span class="badge good">↑ 12%</span>
+            </div>
+            <div class="metric">
+              <div class="lbl">Total Keluar</div>
+              <div class="val">Rp 1.318.600</div>
+              <span class="badge bad">↑ 8%</span>
+            </div>
+          </div>
+
+          <div class="pill"><div class="on">Bulan Ini</div><div>Bulan Lalu</div></div>
+
+          <div class="card">
+            <div class="ct">Komposisi Pengeluaran</div>
+            <div class="donut-row">
+              <div class="donut"></div>
+              <div class="legend">
+                <div class="lg"><span class="dot" style="background:#F2B84B"></span><span class="nm">Makan</span><span class="pc">34%</span></div>
+                <div class="lg"><span class="dot" style="background:#4C6FFF"></span><span class="nm">Transport</span><span class="pc">17%</span></div>
+                <div class="lg"><span class="dot" style="background:#E07A5F"></span><span class="nm">Nongkrong</span><span class="pc">18%</span></div>
+                <div class="lg"><span class="dot" style="background:#8B7CF6"></span><span class="nm">Kos</span><span class="pc">17%</span></div>
+                <div class="lg"><span class="dot" style="background:#9CA3AF"></span><span class="nm">Lainnya</span><span class="pc">14%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="nav">
+          <div class="item on"><span class="i">🏠</span>Beranda</div>
+          <div style="width:48px"></div>
+          <div class="item"><span class="i">🧾</span>Riwayat</div>
+          <div class="fab">+</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIWAYAT -->
+    <div class="phone-wrap">
+      <div class="phone-label">Riwayat</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="status-bar"><span>9:41</span><span>··· ⏻</span></div>
+        <div class="screen">
+          <div class="hdr">
+            <div class="greet">Riwayat<small>Semua catatan transaksimu</small></div>
+          </div>
+
+          <div class="date-hdr"><span>Hari ini</span><span>Rp 73.000</span></div>
+          <div class="tx">
+            <div class="ico" style="background:rgba(242,184,75,.18)">🍜</div>
+            <div class="info"><div class="nm">Makan/Minum</div><div class="nt">seblak · Hari ini 12:30</div></div>
+            <div class="am" style="color:var(--expense)">-Rp 25.000</div>
+          </div>
+          <div class="tx">
+            <div class="ico" style="background:rgba(76,111,255,.15)">🚌</div>
+            <div class="info"><div class="nm">Transport</div><div class="nt">Hari ini 08:05</div></div>
+            <div class="am" style="color:var(--expense)">-Rp 12.000</div>
+          </div>
+          <div class="tx">
+            <div class="ico" style="background:rgba(63,185,132,.15)">💰</div>
+            <div class="info"><div class="nm">Uang Saku</div><div class="nt">kiriman bunda · Hari ini 07:00</div></div>
+            <div class="am" style="color:var(--income)">+Rp 500.000</div>
+          </div>
+
+          <div class="date-hdr" style="margin-top:8px;"><span>Kemarin</span><span>Rp 48.000</span></div>
+          <div class="tx">
+            <div class="ico" style="background:rgba(224,122,95,.15)">☕</div>
+            <div class="info"><div class="nm">Nongkrong</div><div class="nt">kopi · Kemarin 19:10</div></div>
+            <div class="am" style="color:var(--expense)">-Rp 28.000</div>
+          </div>
+          <div class="tx">
+            <div class="ico" style="background:rgba(76,201,240,.15)">👕</div>
+            <div class="info"><div class="nm">Laundry</div><div class="nt">Kemarin 09:00</div></div>
+            <div class="am" style="color:var(--expense)">-Rp 20.000</div>
+          </div>
+        </div>
+        <div class="nav">
+          <div class="item"><span class="i">🏠</span>Beranda</div>
+          <div style="width:48px"></div>
+          <div class="item on"><span class="i">🧾</span>Riwayat</div>
+          <div class="fab">+</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INPUT -->
+    <div class="phone-wrap">
+      <div class="phone-label">Input Transaksi</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="status-bar"><span>9:41</span><span>··· ⏻</span></div>
+        <div class="screen" style="background:#dfe4ee;padding-top:120px;">
+          <div style="background:#fff;border-radius:28px 28px 0 0;margin:0 -18px;padding:16px 18px 24px;">
+            <div style="width:44px;height:4px;border-radius:999px;background:var(--border);margin:0 auto 14px;"></div>
+            <div class="type-toggle"><div class="on">Pengeluaran</div><div>Pemasukan</div></div>
+
+            <div class="amt-box">
+              <div class="l">Nominal</div>
+              <div class="v">Rp 25.000</div>
+            </div>
+            <div class="divider"></div>
+
+            <div class="ct" style="font-size:13px;margin-bottom:10px;">Kategori</div>
+            <div class="cat-grid">
+              <div class="cat on"><div class="e">🍜</div><div class="n">Makan</div></div>
+              <div class="cat"><div class="e">🚌</div><div class="n">Transport</div></div>
+              <div class="cat"><div class="e">🏠</div><div class="n">Kos</div></div>
+              <div class="cat"><div class="e">📱</div><div class="n">Kuota</div></div>
+              <div class="cat"><div class="e">📚</div><div class="n">Kuliah</div></div>
+              <div class="cat"><div class="e">☕</div><div class="n">Nongkrong</div></div>
+              <div class="cat"><div class="e">👕</div><div class="n">Laundry</div></div>
+              <div class="cat"><div class="e">💊</div><div class="n">Sehat</div></div>
+            </div>
+
+            <div class="ct" style="font-size:13px;margin-bottom:10px;">Nominal Cepat</div>
+            <div class="presets">
+              <div class="preset">+Rp 5.000</div>
+              <div class="preset">+Rp 10.000</div>
+              <div class="preset">+Rp 20.000</div>
+              <div class="preset">+Rp 50.000</div>
+            </div>
+
+            <div class="keypad">
+              <div>1</div><div>2</div><div>3</div>
+              <div>4</div><div>5</div><div>6</div>
+              <div>7</div><div>8</div><div>9</div>
+              <div>000</div><div>0</div><div>⌫</div>
+            </div>
+
+            <div class="btn-primary">Simpan</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>
