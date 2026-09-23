@@ -14,9 +14,14 @@ Aplikasi pencatat keuangan sederhana untuk mahasiswa yang baru belajar mengelola
 ### ✨ Key Features
 
 - ✅ Catat transaksi < 5 detik (keypad cepat + preset nominal)
-- ✅ Dashboard dengan "Uang aman per hari" 
+- ✅ Dashboard dengan "Uang aman per hari"
+- ✅ **Insight otomatis** dalam bahasa Indonesia (pola belanja & peringatan)
+- ✅ **Budget per kategori** dengan progress bar warna dinamis
+- ✅ **Target menabung (Goals)** dengan progres
 - ✅ Kategori default anak kos (makan, transport, kos, dll)
 - ✅ Riwayat transaksi terfilter per bulan & kategori
+- ✅ **Dark mode** + layar Pengaturan
+- ✅ **Export CSV** transaksi
 - ✅ Offline-first (semua data tersimpan lokal di HP)
 - ✅ Tidak perlu login/account
 - ✅ Bahasa Indonesia friendly
@@ -35,8 +40,10 @@ Aplikasi pencatat keuangan sederhana untuk mahasiswa yang baru belajar mengelola
 
 ### Prerequisites
 
-- Flutter SDK >= 3.24.0
-- Dart SDK >= 3.5.0
+- Flutter SDK >= 3.44.0
+- Dart SDK >= 3.12.0
+- **JDK 17** (untuk build Android; JDK 25 belum didukung Android Gradle Plugin)
+- Android SDK + cmdline-tools (untuk build Android)
 - Android Studio / VS Code with Flutter extension
 - Emulator atau device Android/iOS
 
@@ -55,6 +62,17 @@ flutter run
 
 ### Build APK (Android)
 
+Build release butuh keystore. Buat `android/key.properties` (tidak di-commit):
+
+```properties
+storePassword=<password>
+keyPassword=<password>
+keyAlias=monseeva
+storeFile=monseeva-release.jks
+```
+
+Letakkan file `.jks` di `android/`, lalu:
+
 ```bash
 flutter build apk --release
 ```
@@ -63,6 +81,8 @@ Output akan tersedia di:
 ```
 build/app/outputs/flutter-apk/app-release.apk
 ```
+
+Package: `id.monseeva.app` · label: **Monseeva**
 
 ---
 
@@ -94,12 +114,11 @@ monseeva/
 
 | Category | Technology |
 |----------|------------|
-| Framework | Flutter 3.24+ |
-| State Management | Riverpod 2.4 |
+| Framework | Flutter 3.44+ |
+| State Management | Riverpod 2.6 |
 | Database | Drift (SQLite) |
 | Charts | fl_chart |
 | Localization | intl (id_ID) |
-| Icons | Google Fonts (Plus Jakarta Sans) |
 
 ---
 
@@ -126,12 +145,14 @@ monseeva/
 - [ ] Collect feedback
 - [ ] Bug fixes based on feedback
 
-### Phase 4 - V1.1 Release
+### Phase 4 - V1.1 Release ✅ Done
 - [x] Budget per kategori
-- [ ] Smart insights (kalimat bahasa Indonesia)
-- [ ] Pengingat harian
-- [ ] Target menabung (goals)
-- [ ] Export CSV backup
+- [x] Smart insights (kalimat bahasa Indonesia)
+- [x] Target menabung (goals)
+- [x] Export CSV backup
+- [x] Layar Pengaturan + dark mode
+- [x] Build APK release (signed)
+- [ ] Pengingat harian (notifikasi)
 
 ---
 

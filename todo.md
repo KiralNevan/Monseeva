@@ -5,7 +5,7 @@
 Task list ini mengatur semua pekerjaan development sesuai PRD dan spesifikasi desain. Prioritas adalah **MVP dulu** (fitur minimal), baru expand ke fitur lanjutan.
 
 > **Lihat `STATUS.md` untuk status terverifikasi (jujur).**
-> Kondisi saat ini: `flutter test` 14/14 lulus, `dart analyze` 0 error / 0 warning.
+> Kondisi saat ini: `flutter test` 40/40 lulus, `dart analyze` 0 error / 0 warning, APK release sukses.
 
 ---
 
@@ -16,8 +16,8 @@ Task list ini mengatur semua pekerjaan development sesuai PRD dan spesifikasi de
 | Phase 1 | Design mockup HTML (`mockup/index.html`) | ✅ Selesai |
 | Phase 2 | Theme & widget Flutter | ✅ Selesai |
 | Phase 3 | Layar Flutter + data layer + tests | ✅ Selesai |
-| Phase 4 | Build Android (cmdline-tools + license) | ⏸️ Pending |
-| Phase 5 | Fitur lanjutan (budget ✅, insight, notif, goals, backup) | 🚧 Sebagian |
+| Phase 4 | Build Android (APK release + signing) | ✅ Selesai |
+| Phase 5 | Fitur lanjutan (budget, insight, goals, settings, CSV) | ✅ Selesai |
 
 ---
 
@@ -63,17 +63,21 @@ Task list ini mengatur semua pekerjaan development sesuai PRD dan spesifikasi de
 
 ---
 
-## ⏸️ Phase 4: Build Android (PENDING)
+## ✅ Phase 4: Build Android (SELESAI)
 
-- [ ] Install Android cmdline-tools
-- [ ] `flutter doctor --android-licenses`
-- [ ] `flutter build apk --debug`
-- [ ] Uji di device/emulator nyata
-- Alternatif cepat: aktifkan Windows Developer Mode → `flutter run -d windows`
+- [x] Install Android cmdline-tools (`.../sdk/cmdline-tools/latest/`)
+- [x] `flutter doctor --android-licenses` → semua license accepted
+- [x] Install JDK 17 (Temurin) untuk Gradle/AGP
+- [x] `flutter create --platforms=android --org id.monseeva`
+- [x] applicationId `id.monseeva.app` + label "Monseeva"
+- [x] Keystore release (`android/monseeva-release.jks`) + `android/key.properties` (git-ignored)
+- [x] `flutter build apk --release` → `build/app/outputs/flutter-apk/app-release.apk` (~56.5 MB)
+- [ ] Uji install di device/emulator nyata
+- Alternatif cepat desktop: `flutter run -d windows`
 
 ---
 
-## 🚧 Phase 5: Fitur Lanjutan (SEBAGIAN SELESAI)
+## ✅ Phase 5: Fitur Lanjutan (SELESAI)
 
 ### Budget per Kategori ✅
 - [x] Tabel `budgets` + `budget_repository.dart`
@@ -84,23 +88,30 @@ Task list ini mengatur semua pekerjaan development sesuai PRD dan spesifikasi de
 - [x] Ringkasan total terpakai vs total limit
 - [x] Test: 4 repository + 2 widget → lulus
 
-### Insight Otomatis
-- [ ] Engine pola belanja (bandingkan minggu/bulan)
-- [ ] Kalimat bahasa Indonesia yang ramah
+### Insight Otomatis ✅
+- [x] Engine pola belanja (`insight_engine.dart`)
+- [x] Kalimat bahasa Indonesia yang ramah + kartu di dashboard
+- [x] Test: 6 tes → lulus
 
-### Target Menabung (Goals)
-- [ ] Tabel `goals` + repository
-- [ ] Kartu goal + progress
-- [ ] Tambah dana cepat
+### Target Menabung (Goals) ✅
+- [x] Tabel `goals` + `schemaVersion 2` + migrasi v1→v2
+- [x] `goal_repository.dart` + model `Goal`
+- [x] Kartu goal + progress + tab "Target"
+- [x] Tambah dana cepat (`addToSaved`, anti-negatif)
+- [x] Test: 7 tes repo + 1 tes migrasi → lulus
 
-### Notifikasi
-- [ ] `flutter_local_notifications` (deps sudah ada)
-- [ ] Pengingat harian customizable
-- [ ] Pesan ramah
+### Pengaturan & Dark Mode ✅
+- [x] `settings_repository.dart` (get/set/watch + `clearAllData`)
+- [x] Tema (terang/gelap/sistem) persisten
+- [x] Layar Pengaturan (ikon gear di header)
+- [x] Hapus semua data dengan konfirmasi
 
 ### Backup
-- [ ] Export CSV
-- [ ] Backup/restore file
+- [x] Export CSV (`csv_exporter.dart`) + test 7 tes → lulus
+- [ ] Backup/restore file penuh (opsional, nanti)
+
+### Notifikasi
+- [ ] Pengingat harian (dependency titip dihapus di V1.1; tambah ulang bila perlu)
 
 ### Cloud Sync (arsitektur sudah siap)
 - [ ] Endpoint + auth

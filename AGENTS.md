@@ -11,7 +11,7 @@ Baca ini **sebelum** mengubah kode.
 tanpa login, fokus mencatat transaksi < 5 detik, dashboard "uang aman hari ini",
 kategori default anak kos, riwayat grouping per tanggal.
 
-- Tech: **Flutter 3.24+ · Dart 3.5+ · Riverpod 2.4 · Drift (SQLite) · fl_chart**
+- Tech: **Flutter 3.44 · Dart 3.12 · Riverpod 2.6 · Drift (SQLite) · fl_chart**
 - Bahasa UI: **Bahasa Indonesia** (ramah, tidak menghakimi)
 - Arsitektur: **feature-first** + repository pattern (lihat §3)
 
@@ -37,11 +37,11 @@ Jalankan dari root repo `C:\Users\Kiral\Monseeva`.
 ```powershell
 flutter pub get                 # install dependencies
 
-flutter test                    # semua test (saat ini 7 lulus)
+flutter test                    # semua test (saat ini 40 lulus)
 flutter test test/repository_test.dart
 flutter test test/widget_smoke_test.dart
 
-dart analyze lib                # analisa statis (target: 0 error / 0 warning)
+dart analyze                    # analisa statis (target: 0 error / 0 warning)
 
 # Regenerasi kode Drift setelah mengubah tabel di app_database.dart:
 dart run build_runner build --delete-conflicting-outputs
@@ -50,10 +50,13 @@ dart run build_runner build --delete-conflicting-outputs
 flutter run                     # device/emulator native
 flutter run -d windows          # butuh Windows Developer Mode
 flutter run -d chrome -t lib/main_web.dart   # preview UI (data dummy, read-only)
+
+# Build APK release (butuh JDK 17 + Android SDK; signing di android/key.properties)
+flutter build apk --release
 ```
 
 **Definisi "selesai" untuk tiap perubahan:** `flutter test` lulus **dan**
-`dart analyze lib` bersih (0 error/0 warning). Info kosmetik
+`dart analyze` bersih (0 error/0 warning). Info kosmetik
 `prefer_const_constructors` yang sudah ada boleh dibiarkan, tapi jangan
 menambah yang baru bila mudah dihindari.
 
@@ -67,27 +70,36 @@ lib/
 ├── main_web.dart                   # entry PREVIEW WEB (data dummy, tanpa DB)
 ├── core/
 │   ├── constants/app_constants.dart
-│   ├── theme/                      # app_colors, app_typography, app_spacing, app_theme
+│   ├── theme/                      # app_colors, app_typography, app_spacing, app_theme,
+│   │                               #   theme_mode_provider (tema terang/gelap/sistem)
 │   ├── widgets/                    # komponen reusable (metric_card, hero_balance_card,
 │   │                               #   donut_breakdown, pill_toggle, category_avatar,
-│   │                               #   transaction_card)
+│   │                               #   transaction_card, budget_progress_card,
+│   │                               #   insight_card, goal_card)
 │   ├── providers.dart              # provider database + repository + stream data
-│   ├── summary_providers.dart      # ringkasan bulan (MonthSummary) & bulan terpilih
-│   └── utils/rupiah_formatter.dart
+│   ├── summary_providers.dart      # ringkasan bulan (MonthSummary), BudgetStatus, insights
+│   ├── insight_engine.dart         # mesin insight otomatis (bahasa Indonesia)
+│   └── utils/rupiah_formatter.dart, csv_exporter.dart
 ├── data/
-│   ├── models.dart                 # model UI murni (Category, Transaction) — TANPA drift
-│   ├── database/app_database.dart  # tabel Drift + generasi .g.dart
-│   └── repositories/               # transaction_repository, category_repository
+│   ├── models.dart                 # model UI murni (Category, Transaction, Goal, Budget)
+│   ├── database/app_database.dart  # tabel Drift (+ schemaVersion 2) + generasi .g.dart
+│   └── repositories/               # transaction, category, budget, goal, settings
 └── features/
     ├── onboarding/                 # seed kategori default saat "Mulai"
-    ├── home/app_home_shell.dart    # bottom nav + FAB
-    ├── dashboard/                  # hero, metrik, donut, toggle bulan
+    ├── home/app_home_shell.dart    # bottom nav (Beranda/Budget/Target/Riwayat) + FAB
+    ├── dashboard/                  # hero, metrik, donut, toggle bulan, insight, gear settings
     ├── history/                    # grouping tanggal, swipe delete, tap edit
+    ├── budget/                     # layar budget + set_budget_sheet
+    ├── goals/                      # goals_screen + add_goal_sheet
+    ├── settings/                   # settings_screen (tema, CSV, hapus data, tentang)
     └── transactions/input_sheet.dart  # bottom sheet input cepat
 
 test/
-├── repository_test.dart            # seeding, create/read, soft delete, update
-└── widget_smoke_test.dart          # render dashboard/riwayat + test regresi
+├── repository_test.dart            # transaksi/budget/goal/settings repo
+├── widget_smoke_test.dart          # render dashboard/riwayat/budget + regresi
+├── insight_engine_test.dart        # logika insight
+├── csv_exporter_test.dart          # format & escape CSV
+└── migration_test.dart             # migrasi DB v1 -> v2 (createTable goals)
 ```
 
 ### Aturan lapisan (penting)
@@ -141,10 +153,16 @@ test/
 - **Path database**: memakai `getApplicationSupportDirectory()` (`AppData/Roaming/<app>`),
   **bukan** Documents — Documents bisa di OneDrive dan bikin SQLite gagal buka
   (`SqliteException code 14`). Jangan ubah ke Documents.
-- **`dart analyze lib` saja** yang jadi target bersih. Folder `build/` berisi
+- **`dart analyze` (whole project)** yang jadi target bersih. Folder `build/` berisi
   `sqlite3-src` pihak ketiga — jangan sentuh / jangan dianalisa.
 - **Jangan commit artefak build**: `build/`, `.dart_tool/`, `*.g.dart`,
   `.flutter-plugins-dependencies` sudah di-gitignore.
+- **Android signing**: `android/key.properties` + `android/*.jks` **tidak** di-commit
+  (sudah di-gitignore). Jangan pernah menaruh password keystore di file yang di-commit.
+  Build release butuh **JDK 17** (JDK 25 belum didukung AGP versi ini).
+- **Migrasi DB**: setiap mengubah skema, naikkan `schemaVersion` **dan** tambah langkah
+  di `onUpgrade` (aditif, jangan `dropAll`). Lihat pola v1→v2 (createTable goals) &
+  `test/migration_test.dart`.
 - Saat mengubah tabel Drift → **wajib** jalankan `build_runner` dan ikut sertakan
   perubahan `app_database.g.dart` yang relevan bila diperlukan.
 - **Regresi yang pernah terjadi**: `int.clamp(0, balance)` crash saat `balance`

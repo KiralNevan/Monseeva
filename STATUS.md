@@ -2,7 +2,7 @@
 
 Dokumen ini mencatat pembagian phase kerja dan status aktual (jujur, terverifikasi).
 
-Terakhir diverifikasi: `flutter test` **14/14 lulus**, `dart analyze lib` **0 error / 0 warning** (11 info kosmetik `prefer_const_constructors`).
+Terakhir diverifikasi: `flutter test` **40/40 lulus**, `dart analyze` **0 error / 0 warning** (14 info kosmetik `prefer_const_constructors`). APK release **berhasil dibuild & ditandatangani** (`id.monseeva.app`, v1.1.0+2).
 
 ---
 
@@ -42,20 +42,28 @@ Terakhir diverifikasi: `flutter test` **14/14 lulus**, `dart analyze lib` **0 er
 
 ---
 
-## Phase 4 — Build Android (PENDING, opsional)
+## Phase 4 — Build Android (SELESAI)
 
-Butuh di mesin ini:
-1. Android cmdline-tools (belum ada)
-2. `flutter doctor --android-licenses` (belum di-accept)
+Setup yang sudah dilakukan:
 
-Setelah itu:
+1. `cmdline-tools` dipasang di `.../Android/sdk/cmdline-tools/latest/`
+2. Semua Android SDK licenses di-accept (`flutter doctor` → **No issues found!**)
+3. JDK 17 (Temurin) dipasang untuk Gradle/AGP
+4. `android/` di-generate via `flutter create --platforms=android --org id.monseeva`
+5. Signing release: keystore `android/monseeva-release.jks` + `android/key.properties`
+   (ter-ignore git), applicationId **`id.monseeva.app`**, min/target SDK mengikuti Flutter.
+
+Perintah build:
 ```bash
-flutter build apk --debug
+flutter build apk --release
+# Output: build/app/outputs/flutter-apk/app-release.apk (~56.5 MB)
 ```
 
-Alternatif jalan cepat tanpa Android:
-- Aktifkan **Windows Developer Mode** → `flutter run -d windows`
-- Install Android SDK cmdline-tools → `flutter run -d android`
+**Verifikasi APK:** `apksigner verify --print-certs` → V2 signer `CN=Monseeva`;
+`aapt dump badging` → `package: id.monseeva.app`, `versionName 1.1.0`, `label Monseeva`.
+
+> Catatan: `android/key.properties` dan `*.jks` **tidak** di-commit (sudah di `.gitignore`).
+> Simpan password keystore di tempat aman — hilang = tidak bisa update app di Play Store.
 
 ---
 
@@ -72,11 +80,31 @@ Alternatif jalan cepat tanpa Android:
 
 **Verifikasi:** `test/repository_test.dart` +4 tes budget, `test/widget_smoke_test.dart` +2 tes budget → **lulus**.
 
+### Insight Otomatis (SELESAI)
+- `lib/core/insight_engine.dart` — `InsightEngine.generate()` (tone positif/warning/danger) atas ringkasan bulan, budget, dan transaksi
+- `insightsProvider` di `lib/core/summary_providers.dart`
+- `lib/core/widgets/insight_card.dart` — kartu insight di dashboard
+- **Verifikasi:** `test/insight_engine_test.dart` — 6 tes lulus
+
+### Target Menabung / Goals (SELESAI)
+- Tabel `Goals` + **`schemaVersion 2`** + migrasi aditif `onUpgrade` (`from < 2` → `createTable(goals)`)
+- `lib/data/repositories/goal_repository.dart` — `watchAll/all/create/update/addToSaved` (anti-negatif) / soft `delete`
+- Model `Goal` + `lib/core/widgets/goal_card.dart`
+- UI `lib/features/goals/goals_screen.dart` + `add_goal_sheet.dart`; **tab "Target"** di `app_home_shell.dart`
+- **Verifikasi:** `test/repository_test.dart` (7 tes goal) + `test/migration_test.dart` (migrasi v1→v2) lulus
+
+### Pengaturan & Dark Mode (SELESAI)
+- `lib/data/repositories/settings_repository.dart` (get/set/watch + `clearAllData`)
+- `lib/core/theme/theme_mode_provider.dart` + dark theme di `app_theme.dart`/`app_colors.dart`
+- `lib/features/settings/settings_screen.dart` (RadioGroup tema, ekspor CSV, hapus semua data, tentang)
+- Ikon gear di header dashboard sebagai pintu masuk Pengaturan
+
+### Export CSV (SELESAI)
+- `lib/core/utils/csv_exporter.dart` — header `Tanggal/Tipe/Kategori/Catatan/Nominal`, BOM UTF-8, escape, simpan ke `monseeva_exports/`
+- **Verifikasi:** `test/csv_exporter_test.dart` — 7 tes lulus
+
 ### Masih NANTI
-- Insight otomatis (kalimat bahasa Indonesia)
-- Target menabung (goals)
-- Notifikasi pengingat harian
-- Export / backup CSV
+- Notifikasi pengingat harian (dependency titip sudah dihapus; tambah lagi bila perlu)
 - Cloud sync (struktur data sudah siap: `syncStatus`, `updatedAt`, `deletedAt`)
 
 ---
@@ -87,14 +115,15 @@ Alternatif jalan cepat tanpa Android:
 # Semua test
 flutter test
 
-# Hanya repository
+# Per file
 flutter test test/repository_test.dart
-
-# Hanya widget
 flutter test test/widget_smoke_test.dart
+flutter test test/insight_engine_test.dart
+flutter test test/csv_exporter_test.dart
+flutter test test/migration_test.dart
 
 # Analisa statis
-dart analyze lib
+dart analyze
 ```
 
 ---
