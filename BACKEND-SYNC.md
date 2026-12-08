@@ -12,11 +12,13 @@
 - [x] Fase C — konfigurasi, AuthService, layar Akun & Sinkronisasi
 - [x] Fase D — SyncApi + SyncService + 6 test fake API
 - [x] Fase E — wiring UI akun, sync manual, sync saat login & app dibuka
-- [ ] Fase F — buat project Supabase nyata, jalankan migration, deploy
-      function, uji dua perangkat, finalisasi privacy/Data Safety
+- [x] Fase F — auth wajib: onboarding → AuthGate → home, Google + email
+- [x] Fase G — `supabase_auth_ui`, localization Indonesia, RLS test SQL
+- [ ] Fase H — buat project Supabase nyata, deploy function, uji dua
+      perangkat + Google OAuth di Android, finalisasi privacy/Data Safety
 
-**Verifikasi:** `flutter test` 78/78 lulus, `dart analyze` 0 issue.
-**Versi:** 1.3.0+4.
+**Verifikasi:** `flutter test` 81/81 lulus, `dart analyze` 0 issue.
+**Versi:** 1.4.0+5.
 
 ---
 

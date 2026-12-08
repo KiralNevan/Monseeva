@@ -2,7 +2,7 @@
 
 Dokumen ini mencatat pembagian phase kerja dan status aktual (jujur, terverifikasi).
 
-Terakhir diverifikasi: `flutter test` **78/78 lulus**, `dart analyze` **0 error / 0 warning / 0 info**. Build AAB release **sukses** (56,7 MB, `versionName 1.3.0`, `versionCode 4`, `targetSdk 36`, izin INTERNET ada). Skema lokal **v4** (termasuk repair migration untuk database v3 dari build lain). Catatan: build di mesin ini memakai **debug signing** karena `key.properties`/keystore tidak ikut repo; untuk Play Store pasang upload key.
+Terakhir diverifikasi: `flutter test` **81/81 lulus**, `dart analyze` **0 error / 0 warning / 0 info**. Build AAB release **sukses** (58,8 MB, `versionName 1.4.0`, `versionCode 5`, `targetSdk 36`), dibangun dengan `SUPABASE_URL`/publishable key; Google auth masih off. Skema lokal **v4** (termasuk repair migration untuk database v3 dari build lain). Catatan: build di mesin ini memakai **debug signing** karena `key.properties`/keystore tidak ikut repo; untuk Play Store pasang upload key.
 
 ---
 
@@ -113,8 +113,8 @@ flutter build apk --release
 
 Fokus: menutup celah yang menghalangi aplikasi dijual, sebelum fitur iklan.
 
-- **Onboarding persisten** — `onboarding_gate.dart` + key `onboarded`; onboarding
-  hanya muncul sekali, restore backup juga tidak mengulang onboarding.
+- **Onboarding persisten** — key `onboarded`; onboarding hanya muncul sekali,
+  restore backup juga tidak mengulang onboarding.
 - **Kategori pemasukan** — default `Uang Saku 💰` (income); database lama yang
   belum punya kategori income otomatis mendapatkannya saat bootstrap.
 - **Backup/restore JSON** — `backup_repository.dart` (validasi format & versi,
@@ -126,7 +126,7 @@ Fokus: menutup celah yang menghalangi aplikasi dijual, sebelum fitur iklan.
   pull-to-refresh, dan `allCategoriesProvider` agar nama kategori lama tetap
   tampil walau diarsipkan.
 - **Test baru** — `backup_repository_test.dart`, `transaction_filter_test.dart`,
-  `history_filter_test.dart`, `dark_mode_test.dart`, `onboarding_gate_test.dart`,
+  `history_filter_test.dart`, `dark_mode_test.dart`,
   `settings_screen_test.dart`.
 - **Verifikasi:** `flutter test` 64/64 lulus; `dart analyze` 0 error/0 warning/0 info.
 - **Build:** `flutter build appbundle --release` sukses →
@@ -165,6 +165,31 @@ kebijakan privasi, dan Play listing.
 **Belum:** buat project Supabase nyata, jalankan SQL, deploy Edge Function,
 uji dua perangkat dengan `--dart-define`, lalu finalisasi Data Safety Play.
 Versi naik ke **1.3.0+4**.
+
+---
+
+## Phase 8 — Auth Flow Wajib (SELESAI, UJI DEVICE BELUM)
+
+- **StartupGate** — onboarding → login wajib → Home; sesi Supabase langsung
+  masuk Home; backend-off menampilkan layar error; debug bisa mode lokal lewat
+  `ALLOW_LOCAL_MODE=true`.
+- **Onboarding** — 3 halaman, tombol Lanjut pindah halaman, Mulai di halaman
+  terakhir, tombol Lewati untuk langsung ke auth.
+- **AuthGate** — `supabase_auth_ui`: Google (opsional via
+  `GOOGLE_AUTH_ENABLED=true`) + email/password, konfirmasi password, lupa
+  password, metadata nama panggilan, localization Indonesia.
+- **Nama panggilan** — metadata `full_name` dipakai untuk sapaan dashboard.
+- **Sync** — otomatis saat login/app dibuka, mismatch akun ditangani lewat
+  layar reset data lokal.
+- **Deep link Android** — `id.monseeva.app://login-callback`.
+- **RLS test** — `supabase/tests/rls_test.sql` (pgTAP) untuk memastikan user
+  tidak bisa melihat/mengubah data user lain.
+- **Test:** `startup_gate_test.dart`, `onboarding_screen_test.dart`; total
+  **81/81 lulus**, `dart analyze` 0 issue.
+- **Versi:** 1.4.0+5.
+
+**Belum:** setup Google OAuth di Google Cloud/Supabase, uji OAuth di Android
+nyata, jalankan `supabase test db`, dan finalisasi email confirmation.
 
 ---
 

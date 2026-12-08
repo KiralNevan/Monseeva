@@ -107,13 +107,17 @@ class DashboardScreen extends ConsumerWidget {
   }
 
   Widget _header(BuildContext context, WidgetRef ref, String subtitle) {
+    final String name = ref.watch(userNameProvider);
     return Row(
       children: [
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Hai!', style: AppTypography.pageTitle),
+              Text(
+                name.isEmpty ? 'Hai!' : 'Hai, $name!',
+                style: AppTypography.pageTitle,
+              ),
               const SizedBox(height: 2),
               Text(
                 'Yuk atur uangmu hari ini',

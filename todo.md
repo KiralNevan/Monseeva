@@ -5,7 +5,7 @@
 Task list ini mengatur semua pekerjaan development sesuai PRD dan spesifikasi desain. Prioritas adalah **MVP dulu** (fitur minimal), baru expand ke fitur lanjutan.
 
 > **Lihat `STATUS.md` untuk status terverifikasi (jujur).**
-> Kondisi saat ini: `flutter test` 78/78 lulus, `dart analyze` 0 error/0 warning/0 info.
+> Kondisi saat ini: `flutter test` 81/81 lulus, `dart analyze` 0 error/0 warning/0 info.
 
 ---
 
@@ -156,6 +156,23 @@ Task list ini mengatur semua pekerjaan development sesuai PRD dan spesifikasi de
 - [ ] Deploy Edge Function `delete-account`
 - [ ] Uji sync dua perangkat dengan `--dart-define`
 - [ ] Finalisasi Play Data Safety & halaman hapus akun
+
+---
+
+## 🚧 Phase 8: Auth Flow Wajib (V1.4)
+
+- [x] StartupGate: onboarding → login wajib → Home
+- [x] Onboarding 3 halaman + tombol per halaman
+- [x] AuthGate dengan `supabase_auth_ui` (Google + email)
+- [x] Localization Indonesia untuk widget auth
+- [x] Nama panggilan di sapaan dashboard
+- [x] Sync otomatis saat login + mismatch screen
+- [x] Deep link Android `id.monseeva.app://login-callback`
+- [x] RLS test SQL (`supabase/tests/rls_test.sql`)
+- [ ] Setup Google OAuth di Google Cloud + Supabase
+- [ ] Uji login Google di Android nyata
+- [ ] Jalankan `supabase test db` (butuh Docker)
+- [ ] Finalisasi email confirmation & privacy policy
 
 ---
 

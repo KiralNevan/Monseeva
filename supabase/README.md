@@ -52,21 +52,48 @@ flutter build appbundle --release \
 
 ## 5. Auth
 
+Login **wajib** setelah onboarding. Aplikasi memakai `supabase_auth_ui`.
+
 - Email/password aktif secara default.
 - Untuk development, matikan **Confirm email** di
   Authentication → Providers → Email agar tidak perlu klik link.
 - Untuk produksi, aktifkan konfirmasi email dan atur template email.
-- Tambahkan URL aplikasi ke **Authentication → URL Configuration** bila
-  memakai deep link reset password.
+- Nama panggilan dikirim sebagai metadata `full_name` saat daftar.
 
-## 6. Keamanan
+### Google OAuth
+
+1. Google Cloud Console → buat **OAuth Client ID** tipe **Web application**.
+2. Authorized redirect URI:
+   `https://<project-ref>.supabase.co/auth/v1/callback`
+3. Supabase → Authentication → Providers → Google → isi Client ID + Secret.
+4. Supabase → Authentication → URL Configuration:
+   - Site URL: `https://<project-ref>.supabase.co`
+   - Redirect URL: `id.monseeva.app://login-callback`
+5. Jalankan app dengan:
+   ```bash
+   --dart-define=GOOGLE_AUTH_ENABLED=true
+   ```
+6. Untuk development di Windows, tombol Google disembunyikan; pakai email.
+   Uji Google di device Android nyata.
+
+## 6. RLS test
+
+```bash
+supabase start
+supabase test db
+```
+
+Test ada di `supabase/tests/rls_test.sql` dan memastikan user hanya bisa
+membaca/mengubah datanya sendiri. Butuh Docker + Supabase CLI.
+
+## 7. Keamanan
 
 - Anon/publishable key boleh ada di app (public); RLS membatasi data per user.
 - Service role key hanya di Edge Function/secret, tidak pernah di Flutter.
 - Jangan commit `.env`, key, atau service role.
 - Uji RLS: login sebagai user A, pastikan tidak bisa membaca data user B.
 
-## 7. Hapus akun
+## 8. Hapus akun
 
 - Tombol di aplikasi memanggil Edge Function `delete-account`.
 - Sediakan juga halaman web berisi instruksi hapus akun (syarat Google Play).

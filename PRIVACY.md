@@ -14,18 +14,12 @@ Kontak: `[ISI EMAIL SUPPORT]`.
 
 ## 2. Data yang diproses
 
-**Tanpa akun (mode lokal):**
+**Akun (wajib untuk memakai aplikasi):**
 
-- Transaksi, kategori, budget, target tabungan, dan pengaturan.
-- Semua data ini disimpan **hanya di perangkat kamu** menggunakan SQLite.
-- Kami tidak memiliki akses ke data tersebut.
-
-**Dengan akun sync (opsional):**
-
-- Alamat email dan kredensial login (dikelola Supabase Auth).
-- Transaksi, kategori, budget, dan target tabungan.
-- Data disimpan di server **Supabase** (region Singapura) agar bisa
-  disinkronkan antar perangkat.
+- Alamat email, nama panggilan, dan kredensial login (dikelola Supabase Auth).
+- Data transaksi, kategori, budget, dan target tabungan.
+- Data disimpan di perangkat **dan** di server **Supabase** (region Singapura)
+  agar bisa dicadangkan dan disinkronkan antar perangkat.
 - Data dikirim melalui koneksi terenkripsi (HTTPS/TLS).
 - Setiap akun hanya bisa mengakses datanya sendiri (Row Level Security).
 
@@ -50,7 +44,7 @@ Kontak: `[ISI EMAIL SUPPORT]`.
 
 ## 4. Dasar pemrosesan
 
-- Persetujuan kamu saat membuat akun sync.
+- Persetujuan kamu saat membuat akun.
 - Pelaksanaan layanan yang kamu minta.
 - Kepentingan sah untuk keamanan dan pencegahan penyalahgunaan.
 
@@ -78,7 +72,7 @@ Mereka memproses data sesuai kebijakan privasi masing-masing.
 - Menghapus semua data lokal.
 - Menghapus akun beserta data cloud melalui Pengaturan → Akun &
   Sinkronisasi → Hapus akun.
-- Menarik persetujuan sync dengan keluar dari akun.
+- Menarik persetujuan dengan menghapus akun.
 
 Permintaan dapat dikirim ke `[ISI EMAIL SUPPORT]`.
 

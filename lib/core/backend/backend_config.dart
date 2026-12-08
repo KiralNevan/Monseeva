@@ -13,6 +13,24 @@ class BackendConfig {
     defaultValue: String.fromEnvironment('SUPABASE_ANON_KEY'),
   );
 
+  /// Google OAuth ditampilkan hanya kalau provider sudah dikonfigurasi.
+  static const bool googleAuthEnabled = bool.fromEnvironment(
+    'GOOGLE_AUTH_ENABLED',
+    defaultValue: false,
+  );
+
+  /// Hanya untuk development: izinkan masuk tanpa backend.
+  static const bool allowLocalMode = bool.fromEnvironment(
+    'ALLOW_LOCAL_MODE',
+    defaultValue: false,
+  );
+
+  /// Deep link kembali dari browser OAuth.
+  static const String authRedirectUrl = String.fromEnvironment(
+    'AUTH_REDIRECT_URL',
+    defaultValue: 'id.monseeva.app://login-callback',
+  );
+
   static bool _initialized = false;
 
   static bool get isConfigured =>
