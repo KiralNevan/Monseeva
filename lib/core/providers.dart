@@ -68,12 +68,24 @@ final Provider<Future<void> Function()> bootstrapProvider =
   return () => ref.read(categoryRepositoryProvider).seedDefaultsIfEmpty();
 });
 
-/// Daftar kategori.
+/// Daftar kategori aktif (untuk pilihan input & budget).
 final StreamProvider<List<Category>> categoriesProvider =
     StreamProvider<List<Category>>((ref) {
   return ref
       .watch(categoryRepositoryProvider)
       .watchAll()
+      .map((List<CategoryRow> rows) => rows.map(_mapCategory).toList());
+});
+
+/// Daftar semua kategori, termasuk yang diarsipkan.
+///
+/// Dipakai untuk menampilkan nama/warna transaksi lama dan budget lama agar
+/// tidak berubah menjadi "Lainnya" saat kategorinya diarsipkan.
+final StreamProvider<List<Category>> allCategoriesProvider =
+    StreamProvider<List<Category>>((ref) {
+  return ref
+      .watch(categoryRepositoryProvider)
+      .watchAll(includeArchived: true)
       .map((List<CategoryRow> rows) => rows.map(_mapCategory).toList());
 });
 

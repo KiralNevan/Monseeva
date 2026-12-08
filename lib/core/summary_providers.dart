@@ -56,7 +56,8 @@ final StateProvider<MonthKey> selectedMonthProvider =
 });
 
 /// Ringkasan bulan terpilih, dihitung dari transaksi + kategori.
-final Provider<MonthSummary> monthSummaryProvider = Provider<MonthSummary>((ref) {
+final Provider<MonthSummary> monthSummaryProvider =
+    Provider<MonthSummary>((ref) {
   final MonthKey key = ref.watch(selectedMonthProvider);
   final AsyncValue<List<Transaction>> txAsync =
       ref.watch(allTransactionsProvider);
@@ -81,10 +82,8 @@ final Provider<MonthSummary> monthSummaryProvider = Provider<MonthSummary>((ref)
       final int daysInMonth = DateTime(key.year, key.month + 1, 0).day;
       final bool isCurrentMonth =
           now.year == key.year && now.month == key.month;
-      final int elapsed =
-          isCurrentMonth ? now.day : daysInMonth;
-      final int remaining =
-          isCurrentMonth ? (daysInMonth - now.day + 1) : 0;
+      final int elapsed = isCurrentMonth ? now.day : daysInMonth;
+      final int remaining = isCurrentMonth ? (daysInMonth - now.day + 1) : 0;
 
       final int balance = income - expense;
       // "Uang aman hari ini" = sisa saldo dibagi sisa hari.
@@ -157,7 +156,7 @@ final Provider<List<BudgetStatus>> budgetStatusProvider =
   final AsyncValue<List<Budget>> budgetAsync = ref.watch(allBudgetsProvider);
   final AsyncValue<List<Transaction>> txAsync =
       ref.watch(allTransactionsProvider);
-  final AsyncValue<List<Category>> catAsync = ref.watch(categoriesProvider);
+  final AsyncValue<List<Category>> catAsync = ref.watch(allCategoriesProvider);
 
   final List<Budget> budgets = budgetAsync.maybeWhen(
     data: (List<Budget> b) => b

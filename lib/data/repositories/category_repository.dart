@@ -89,9 +89,15 @@ class CategoryRepository {
     return row.read(expr) ?? 0;
   }
 
-  Future<List<CategoryRow>> all({String? type}) {
+  Future<List<CategoryRow>> all({
+    String? type,
+    bool includeArchived = false,
+  }) {
     final SimpleSelectStatement<$CategoriesTable, CategoryRow> q =
-        db.select(db.categories)..where((c) => c.isArchived.equals(false));
+        db.select(db.categories);
+    if (!includeArchived) {
+      q.where((c) => c.isArchived.equals(false));
+    }
     if (type != null) {
       q.where((c) => c.type.equals(type));
     }
@@ -99,9 +105,15 @@ class CategoryRepository {
     return q.get();
   }
 
-  Stream<List<CategoryRow>> watchAll({String? type}) {
+  Stream<List<CategoryRow>> watchAll({
+    String? type,
+    bool includeArchived = false,
+  }) {
     final SimpleSelectStatement<$CategoriesTable, CategoryRow> q =
-        db.select(db.categories)..where((c) => c.isArchived.equals(false));
+        db.select(db.categories);
+    if (!includeArchived) {
+      q.where((c) => c.isArchived.equals(false));
+    }
     if (type != null) {
       q.where((c) => c.type.equals(type));
     }

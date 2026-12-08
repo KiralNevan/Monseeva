@@ -40,6 +40,9 @@ void main() {
           categoriesProvider.overrideWith(
             (ref) => Stream.value(<Category>[]),
           ),
+          allCategoriesProvider.overrideWith(
+            (ref) => Stream.value(<Category>[]),
+          ),
           allTransactionsProvider.overrideWith(
             (ref) => Stream.value(<Transaction>[]),
           ),

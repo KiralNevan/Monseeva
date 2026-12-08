@@ -88,6 +88,8 @@ void main() {
           .isArchived,
       isTrue,
     );
+    // Pilihan kategori aktif tidak menampilkan yang diarsipkan.
+    expect((await restoredCats.all()).length, 9);
 
     final List<TransactionRow> restoredTransactions = await restoredTx.all();
     expect(restoredTransactions.length, 1);
