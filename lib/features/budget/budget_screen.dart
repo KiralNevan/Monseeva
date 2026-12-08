@@ -6,6 +6,7 @@ import '../../core/summary_providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/utils/rupiah_formatter.dart';
 import '../../core/widgets/budget_progress_card.dart';
 import '../../core/widgets/pill_toggle.dart';
@@ -20,15 +21,14 @@ class BudgetScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final MonthKey key = ref.watch(selectedMonthProvider);
     final List<BudgetStatus> statuses = ref.watch(budgetStatusProvider);
-    final AsyncValue<List<Category>> catAsync =
-        ref.watch(categoriesProvider);
+    final AsyncValue<List<Category>> catAsync = ref.watch(categoriesProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appBackground,
       body: SafeArea(
         child: Column(
           children: [
-            _header(),
+            _header(context),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(
@@ -44,11 +44,11 @@ class BudgetScreen extends ConsumerWidget {
                     onSelected: (int i) => _onToggle(ref, i),
                   ),
                   const SizedBox(height: AppSpacing.base),
-                  if (statuses.isNotEmpty) _overviewCard(statuses),
+                  if (statuses.isNotEmpty) _overviewCard(context, statuses),
                   if (statuses.isNotEmpty)
                     const SizedBox(height: AppSpacing.base),
                   if (statuses.isEmpty)
-                    _emptyState()
+                    _emptyState(context)
                   else
                     ...statuses.map(
                       (BudgetStatus s) => Padding(
@@ -103,7 +103,7 @@ class BudgetScreen extends ConsumerWidget {
     return 1;
   }
 
-  Widget _header() {
+  Widget _header(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -118,8 +118,7 @@ class BudgetScreen extends ConsumerWidget {
           const SizedBox(height: 2),
           Text(
             'Atur batas pengeluaran per kategori',
-            style: AppTypography.body
-                .copyWith(color: AppColors.textSecondary),
+            style: AppTypography.body.copyWith(color: context.appTextSecondary),
           ),
         ],
       ),
@@ -127,7 +126,7 @@ class BudgetScreen extends ConsumerWidget {
   }
 
   /// Ringkasan total limit vs total terpakai.
-  Widget _overviewCard(List<BudgetStatus> statuses) {
+  Widget _overviewCard(BuildContext context, List<BudgetStatus> statuses) {
     final int totalLimit = statuses.fold<int>(
       0,
       (int sum, BudgetStatus s) => sum + s.limit,
@@ -143,7 +142,7 @@ class BudgetScreen extends ConsumerWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.appSurface,
         borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
         boxShadow: const [
           BoxShadow(
@@ -159,19 +158,19 @@ class BudgetScreen extends ConsumerWidget {
           Text(
             'Total terpakai',
             style: AppTypography.smallLabel
-                .copyWith(color: AppColors.textSecondary),
+                .copyWith(color: context.appTextSecondary),
           ),
           const SizedBox(height: 4),
           Text(
             RupiahFormatter.format(totalSpent),
             style: AppTypography.amountDisplay
-                .copyWith(color: AppColors.textPrimary),
+                .copyWith(color: context.appTextPrimary),
           ),
           const SizedBox(height: 2),
           Text(
             'dari ${RupiahFormatter.format(totalLimit)}',
             style: AppTypography.smallLabel
-                .copyWith(color: AppColors.textSecondary),
+                .copyWith(color: context.appTextSecondary),
           ),
           const SizedBox(height: AppSpacing.md),
           ClipRRect(
@@ -179,7 +178,7 @@ class BudgetScreen extends ConsumerWidget {
             child: LinearProgressIndicator(
               value: ratio.clamp(0.0, 1.0),
               minHeight: 10,
-              backgroundColor: AppColors.borderLight,
+              backgroundColor: context.appBorder,
               valueColor: AlwaysStoppedAnimation<Color>(color),
             ),
           ),
@@ -195,9 +194,8 @@ class BudgetScreen extends ConsumerWidget {
     List<Category> cats,
     List<BudgetStatus> statuses,
   ) {
-    final Set<String> used = statuses
-        .map((BudgetStatus s) => s.category.id)
-        .toSet();
+    final Set<String> used =
+        statuses.map((BudgetStatus s) => s.category.id).toSet();
     final List<Category> available = cats
         .where((Category c) => c.type == 'expense' && !used.contains(c.id))
         .toList();
@@ -221,9 +219,9 @@ class BudgetScreen extends ConsumerWidget {
               avatar: Text(c.icon),
               label: Text(c.name),
               onPressed: () => showSetBudgetSheet(context, ref, c),
-              backgroundColor: AppColors.primaryLight,
-              labelStyle: AppTypography.smallLabel
-                  .copyWith(color: AppColors.primary),
+              backgroundColor: context.appPrimaryLight,
+              labelStyle:
+                  AppTypography.smallLabel.copyWith(color: AppColors.primary),
               side: BorderSide.none,
             );
           }).toList(),
@@ -232,12 +230,12 @@ class BudgetScreen extends ConsumerWidget {
     );
   }
 
-  Widget _emptyState() {
+  Widget _emptyState(BuildContext context) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.x2xl),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.appSurface,
         borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
       ),
       child: Column(
@@ -245,8 +243,8 @@ class BudgetScreen extends ConsumerWidget {
           Container(
             width: 64,
             height: 64,
-            decoration: const BoxDecoration(
-              color: AppColors.primaryLight,
+            decoration: BoxDecoration(
+              color: context.appPrimaryLight,
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -260,8 +258,7 @@ class BudgetScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.sm),
           Text(
             'Yuk tentukan batas pengeluaranmu supaya lebih tenang',
-            style: AppTypography.body
-                .copyWith(color: AppColors.textSecondary),
+            style: AppTypography.body.copyWith(color: context.appTextSecondary),
             textAlign: TextAlign.center,
           ),
         ],

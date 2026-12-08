@@ -61,14 +61,26 @@ class CsvExporter {
     String? filename,
   }) async {
     final Directory dir = await getApplicationDocumentsDirectory();
-    final Directory exportDir =
-        Directory(p.join(dir.path, 'monseeva_exports'));
+    final Directory exportDir = Directory(p.join(dir.path, 'monseeva_exports'));
     if (!await exportDir.exists()) {
       await exportDir.create(recursive: true);
     }
     final String name = filename ?? 'transaksi_${_timestamp()}.csv';
     final File file = File(p.join(exportDir.path, name));
     return file.writeAsString(csv);
+  }
+
+  /// Tulis CSV ke folder sementara untuk dibagikan lewat share sheet.
+  ///
+  /// [filename] opsional; default memakai stempel waktu.
+  static Future<File> saveToTemp(
+    String csv, {
+    String? filename,
+  }) async {
+    final Directory dir = await getTemporaryDirectory();
+    final String name = filename ?? 'transaksi_${_timestamp()}.csv';
+    final File file = File(p.join(dir.path, name));
+    return file.writeAsString(csv, flush: true);
   }
 
   static String _formatDate(DateTime d) {

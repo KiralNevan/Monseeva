@@ -14,7 +14,7 @@ import 'core/providers.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode_provider.dart';
 import 'data/models.dart';
-import 'features/onboarding/onboarding_screen.dart';
+import 'features/onboarding/onboarding_gate.dart';
 
 // ---- Data dummy ----
 
@@ -28,14 +28,22 @@ final List<Category> _dummyCategories = [
   _cat('c7', 'Laundry', '👕', '#4CC9F0'),
   _cat('c8', 'Kesehatan', '💊', '#1DD1A1'),
   _cat('c9', 'Lain-lain', '⚪', '#9CA3AF'),
+  _cat('c10', 'Uang Saku', '💰', '#3FB984', type: 'income'),
 ];
 
-Category _cat(String id, String name, String icon, String color) => Category(
+Category _cat(
+  String id,
+  String name,
+  String icon,
+  String color, {
+  String type = 'expense',
+}) =>
+    Category(
       id: id,
       name: name,
       icon: icon,
       color: color,
-      type: 'expense',
+      type: type,
       isDefault: true,
       createdAt: DateTime(2025, 1, 1),
     );
@@ -62,7 +70,7 @@ List<Transaction> _dummyTransactions() {
       );
 
   return [
-    tx('t1', 'income', 2500000, 'c9', 'Uang saku bulan ini', 12, 7),
+    tx('t1', 'income', 2500000, 'c10', 'Uang saku bulan ini', 12, 7),
     tx('t2', 'expense', 25000, 'c1', 'seblak', 0, 12),
     tx('t3', 'expense', 12000, 'c2', 'angkot kampus', 0, 8),
     tx('t4', 'expense', 28000, 'c6', 'kopi bareng', 1, 19),
@@ -139,13 +147,17 @@ void main() async {
   runApp(
     ProviderScope(
       overrides: [
-        categoriesProvider.overrideWith((ref) => Stream.value(_dummyCategories)),
+        categoriesProvider
+            .overrideWith((ref) => Stream.value(_dummyCategories)),
+        allCategoriesProvider
+            .overrideWith((ref) => Stream.value(_dummyCategories)),
         allTransactionsProvider
             .overrideWith((ref) => Stream.value(_dummyTransactions())),
         allBudgetsProvider.overrideWith((ref) => Stream.value(_dummyBudgets())),
         allGoalsProvider.overrideWith((ref) => Stream.value(_dummyGoals())),
         themeModeProvider.overrideWith((ref) => ThemeMode.light),
         bootstrapProvider.overrideWithValue(() async {}),
+        onboardedProvider.overrideWith((ref) => Stream<bool>.value(true)),
       ],
       child: const _WebPreviewApp(),
     ),
@@ -161,7 +173,7 @@ class _WebPreviewApp extends StatelessWidget {
       title: 'Monseeva (Preview)',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const OnboardingScreen(),
+      home: const OnboardingGate(),
     );
   }
 }

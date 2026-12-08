@@ -4,6 +4,7 @@ import '../insight_engine.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
+import '../theme/theme_context.dart';
 
 /// Kartu daftar insight otomatis di dashboard.
 ///
@@ -31,7 +32,7 @@ class InsightCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.appSurface,
         borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
         boxShadow: const [
           BoxShadow(
@@ -99,7 +100,7 @@ class _InsightTile extends StatelessWidget {
               Text(
                 insight.message,
                 style: AppTypography.smallLabel
-                    .copyWith(color: AppColors.textSecondary),
+                    .copyWith(color: context.appTextSecondary),
               ),
             ],
           ),

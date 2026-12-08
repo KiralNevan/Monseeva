@@ -9,8 +9,7 @@ import 'package:monseeva/features/budget/budget_screen.dart';
 import 'package:monseeva/features/dashboard/dashboard_screen.dart';
 import 'package:monseeva/features/history/history_screen.dart';
 
-Category _cat(String id, String name, String icon, String color) =>
-    Category(
+Category _cat(String id, String name, String icon, String color) => Category(
       id: id,
       name: name,
       icon: icon,
@@ -36,6 +35,7 @@ void main() {
       ProviderScope(
         overrides: [
           categoriesProvider.overrideWith((ref) => Stream.value(cats)),
+          allCategoriesProvider.overrideWith((ref) => Stream.value(cats)),
           allTransactionsProvider
               .overrideWith((ref) => Stream.value(<Transaction>[])),
         ],
@@ -58,6 +58,7 @@ void main() {
       ProviderScope(
         overrides: [
           categoriesProvider.overrideWith((ref) => Stream.value(cats)),
+          allCategoriesProvider.overrideWith((ref) => Stream.value(cats)),
           allTransactionsProvider
               .overrideWith((ref) => Stream.value(<Transaction>[])),
         ],
@@ -89,6 +90,7 @@ void main() {
       ProviderScope(
         overrides: [
           categoriesProvider.overrideWith((ref) => Stream.value(cats)),
+          allCategoriesProvider.overrideWith((ref) => Stream.value(cats)),
           allTransactionsProvider.overrideWith((ref) => Stream.value(tx)),
         ],
         child: MaterialApp(
@@ -125,6 +127,7 @@ void main() {
         ProviderScope(
           overrides: [
             categoriesProvider.overrideWith((ref) => Stream.value(cats)),
+            allCategoriesProvider.overrideWith((ref) => Stream.value(cats)),
             allTransactionsProvider.overrideWith((ref) => Stream.value(tx)),
           ],
           child: MaterialApp(
@@ -158,6 +161,7 @@ void main() {
       ProviderScope(
         overrides: [
           categoriesProvider.overrideWith((ref) => Stream.value(cats)),
+          allCategoriesProvider.overrideWith((ref) => Stream.value(cats)),
           allTransactionsProvider
               .overrideWith((ref) => Stream.value(<Transaction>[])),
           allBudgetsProvider.overrideWith((ref) => Stream.value(<Budget>[])),
@@ -202,6 +206,7 @@ void main() {
       ProviderScope(
         overrides: [
           categoriesProvider.overrideWith((ref) => Stream.value(cats)),
+          allCategoriesProvider.overrideWith((ref) => Stream.value(cats)),
           allTransactionsProvider.overrideWith((ref) => Stream.value(tx)),
           allBudgetsProvider.overrideWith((ref) => Stream.value(budgets)),
         ],

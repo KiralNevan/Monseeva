@@ -1,7 +1,7 @@
 name: monseeva
 description: Aplikasi pencatat keuangan untuk mahasiswa - offline first dengan Flutter
 publish_to: none
-version: 1.1.0+2
+version: 1.2.0+3
 
 environment:
   sdk: ^3.5.0
@@ -28,6 +28,8 @@ dependencies:
   intl: ^0.19.0        # Format Rupiah, locale
   uuid: ^4.3.3          # UUID generation
   cupertino_icons: ^1.0.8
+  share_plus: ^13.3.1
+  file_picker: ^13.5.0
 
 dev_dependencies:
   flutter_test:

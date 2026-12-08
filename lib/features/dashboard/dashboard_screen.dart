@@ -7,6 +7,7 @@ import '../../core/summary_providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/donut_breakdown.dart';
 import '../../core/widgets/hero_balance_card.dart';
 import '../../core/widgets/insight_card.dart';
@@ -23,18 +24,18 @@ class DashboardScreen extends ConsumerWidget {
     final MonthSummary summary = ref.watch(monthSummaryProvider);
     final List<Insight> insights = ref.watch(insightsProvider);
     final AsyncValue<List<Category>> catAsync =
-        ref.watch(categoriesProvider);
+        ref.watch(allCategoriesProvider);
     final AsyncValue<List<Transaction>> txAsync =
         ref.watch(allTransactionsProvider);
     final MonthKey key = ref.watch(selectedMonthProvider);
 
-    final String subtitle = key.year == DateTime.now().year &&
-            key.month == DateTime.now().month
-        ? 'Sisa ${summary.daysLeftInMonth} hari lagi bulan ini'
-        : 'Ringkasan bulan yang dipilih';
+    final String subtitle =
+        key.year == DateTime.now().year && key.month == DateTime.now().month
+            ? 'Sisa ${summary.daysLeftInMonth} hari lagi bulan ini'
+            : 'Ringkasan bulan yang dipilih';
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appBackground,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -81,8 +82,7 @@ class DashboardScreen extends ConsumerWidget {
                   ref.read(selectedMonthProvider.notifier).state =
                       MonthKey(now.year, now.month);
                 } else {
-                  final DateTime prev =
-                      DateTime(now.year, now.month - 1, 1);
+                  final DateTime prev = DateTime(now.year, now.month - 1, 1);
                   ref.read(selectedMonthProvider.notifier).state =
                       MonthKey(prev.year, prev.month);
                 }
@@ -118,13 +118,13 @@ class DashboardScreen extends ConsumerWidget {
               Text(
                 'Yuk atur uangmu hari ini',
                 style: AppTypography.body
-                    .copyWith(color: AppColors.textSecondary),
+                    .copyWith(color: context.appTextSecondary),
               ),
             ],
           ),
         ),
         Material(
-          color: AppColors.primaryLight,
+          color: context.appPrimaryLight,
           shape: const CircleBorder(),
           child: InkWell(
             customBorder: const CircleBorder(),
@@ -209,7 +209,7 @@ class _ErrorBox extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.appSurface,
         borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
       ),
       child: Text('Terjadi kesalahan: $message'),

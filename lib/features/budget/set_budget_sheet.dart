@@ -6,6 +6,7 @@ import '../../core/summary_providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/utils/rupiah_formatter.dart';
 import '../../core/widgets/category_avatar.dart';
 import '../../data/models.dart';
@@ -107,17 +108,18 @@ class _SetBudgetSheetState extends ConsumerState<_SetBudgetSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final Color color =
-        _hexToColor(widget.category.color);
+    final Color color = _hexToColor(widget.category.color);
 
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
       child: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        decoration: BoxDecoration(
+          color: context.appSurface,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(28),
+          ),
         ),
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.lg,
@@ -132,7 +134,7 @@ class _SetBudgetSheetState extends ConsumerState<_SetBudgetSheet> {
               width: 44,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.borderLight,
+                color: context.appBorder,
                 borderRadius: BorderRadius.circular(999),
               ),
             ),
@@ -157,7 +159,7 @@ class _SetBudgetSheetState extends ConsumerState<_SetBudgetSheet> {
                       Text(
                         'Limit pengeluaran bulan ini',
                         style: AppTypography.smallLabel
-                            .copyWith(color: AppColors.textSecondary),
+                            .copyWith(color: context.appTextSecondary),
                       ),
                     ],
                   ),
@@ -176,7 +178,7 @@ class _SetBudgetSheetState extends ConsumerState<_SetBudgetSheet> {
                 child: Text(
                   'Limit bulanan',
                   style: AppTypography.smallLabel
-                      .copyWith(color: AppColors.textSecondary),
+                      .copyWith(color: context.appTextSecondary),
                 ),
               ),
               const SizedBox(height: 4),
@@ -201,7 +203,7 @@ class _SetBudgetSheetState extends ConsumerState<_SetBudgetSheet> {
                     ActionChip(
                       label: Text('+${RupiahFormatter.format(preset)}'),
                       onPressed: () => _addPreset(preset),
-                      backgroundColor: AppColors.primaryLight,
+                      backgroundColor: context.appPrimaryLight,
                       labelStyle: AppTypography.smallLabel
                           .copyWith(color: AppColors.primary),
                       side: BorderSide.none,
@@ -221,7 +223,7 @@ class _SetBudgetSheetState extends ConsumerState<_SetBudgetSheet> {
                             : () => setState(() => _amountText = ''),
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 14),
-                          side: const BorderSide(color: AppColors.borderLight),
+                          side: BorderSide(color: context.appBorder),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(
                               AppSpacing.buttonRadius,
@@ -277,7 +279,7 @@ class _SetBudgetSheetState extends ConsumerState<_SetBudgetSheet> {
               child: Padding(
                 padding: const EdgeInsets.all(4),
                 child: Material(
-                  color: AppColors.background,
+                  color: context.appBackground,
                   borderRadius: BorderRadius.circular(12),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(12),

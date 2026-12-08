@@ -5,6 +5,7 @@ import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/utils/rupiah_formatter.dart';
 import '../../core/widgets/goal_card.dart';
 import '../../data/models.dart';
@@ -19,7 +20,7 @@ class GoalsScreen extends ConsumerWidget {
     final AsyncValue<List<Goal>> goalsAsync = ref.watch(allGoalsProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appBackground,
       body: SafeArea(
         child: Column(
           children: [
@@ -38,7 +39,7 @@ class GoalsScreen extends ConsumerWidget {
                         AppSpacing.lg,
                         100,
                       ),
-                      children: [_emptyState()],
+                      children: [_emptyState(context)],
                     );
                   }
                   return ListView(
@@ -49,12 +50,11 @@ class GoalsScreen extends ConsumerWidget {
                       100,
                     ),
                     children: [
-                      _summaryCard(goals),
+                      _summaryCard(context, goals),
                       const SizedBox(height: AppSpacing.base),
                       ...goals.map(
                         (Goal g) => Padding(
-                          padding:
-                              const EdgeInsets.only(bottom: AppSpacing.md),
+                          padding: const EdgeInsets.only(bottom: AppSpacing.md),
                           child: GoalCard(
                             goal: g,
                             onTap: () =>
@@ -92,7 +92,7 @@ class GoalsScreen extends ConsumerWidget {
                 Text(
                   'Wujudkan impianmu sedikit demi sedikit',
                   style: AppTypography.body
-                      .copyWith(color: AppColors.textSecondary),
+                      .copyWith(color: context.appTextSecondary),
                 ),
               ],
             ),
@@ -114,7 +114,7 @@ class GoalsScreen extends ConsumerWidget {
   }
 
   /// Ringkasan total target vs total terkumpul.
-  Widget _summaryCard(List<Goal> goals) {
+  Widget _summaryCard(BuildContext context, List<Goal> goals) {
     final int totalTarget = goals.fold<int>(
       0,
       (int sum, Goal g) => sum + g.targetAmount,
@@ -130,7 +130,7 @@ class GoalsScreen extends ConsumerWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.appSurface,
         borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
         boxShadow: const [
           BoxShadow(
@@ -146,19 +146,19 @@ class GoalsScreen extends ConsumerWidget {
           Text(
             'Total terkumpul',
             style: AppTypography.smallLabel
-                .copyWith(color: AppColors.textSecondary),
+                .copyWith(color: context.appTextSecondary),
           ),
           const SizedBox(height: 4),
           Text(
             RupiahFormatter.format(totalSaved),
             style: AppTypography.amountDisplay
-                .copyWith(color: AppColors.textPrimary),
+                .copyWith(color: context.appTextPrimary),
           ),
           const SizedBox(height: 2),
           Text(
             'dari ${RupiahFormatter.format(totalTarget)} • $percent%',
             style: AppTypography.smallLabel
-                .copyWith(color: AppColors.textSecondary),
+                .copyWith(color: context.appTextSecondary),
           ),
           const SizedBox(height: AppSpacing.md),
           ClipRRect(
@@ -166,7 +166,7 @@ class GoalsScreen extends ConsumerWidget {
             child: LinearProgressIndicator(
               value: ratio.clamp(0.0, 1.0),
               minHeight: 10,
-              backgroundColor: AppColors.borderLight,
+              backgroundColor: context.appBorder,
               valueColor:
                   const AlwaysStoppedAnimation<Color>(AppColors.primary),
             ),
@@ -176,12 +176,12 @@ class GoalsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _emptyState() {
+  Widget _emptyState(BuildContext context) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.x2xl),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.appSurface,
         borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
       ),
       child: Column(
@@ -189,8 +189,8 @@ class GoalsScreen extends ConsumerWidget {
           Container(
             width: 64,
             height: 64,
-            decoration: const BoxDecoration(
-              color: AppColors.primaryLight,
+            decoration: BoxDecoration(
+              color: context.appPrimaryLight,
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -205,8 +205,7 @@ class GoalsScreen extends ConsumerWidget {
           Text(
             'Buat target tabungan pertamamu, misalnya beli laptop atau dana '
             'liburan',
-            style: AppTypography.body
-                .copyWith(color: AppColors.textSecondary),
+            style: AppTypography.body.copyWith(color: context.appTextSecondary),
             textAlign: TextAlign.center,
           ),
         ],

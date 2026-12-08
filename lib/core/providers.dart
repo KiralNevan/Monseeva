@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/database/app_database.dart';
 import '../data/models.dart';
+import '../data/repositories/backup_repository.dart';
 import '../data/repositories/budget_repository.dart';
 import '../data/repositories/category_repository.dart';
 import '../data/repositories/goal_repository.dart';
@@ -43,6 +44,22 @@ final Provider<SettingsRepository> settingsRepositoryProvider =
   return SettingsRepository(ref.watch(databaseProvider));
 });
 
+/// Repository backup/restore seluruh data.
+final Provider<BackupRepository> backupRepositoryProvider =
+    Provider<BackupRepository>((ref) {
+  return BackupRepository(ref.watch(databaseProvider));
+});
+
+/// Apakah user sudah pernah menyelesaikan onboarding.
+///
+/// Dibaca dari tabel settings supaya tidak muncul setiap app dibuka.
+final StreamProvider<bool> onboardedProvider = StreamProvider<bool>((ref) {
+  return ref
+      .watch(settingsRepositoryProvider)
+      .watch(SettingsRepository.keyOnboarded)
+      .map((String? value) => value == 'true');
+});
+
 /// Aksi bootstrap saat user menekan "Mulai".
 /// Di aplikasi asli: seed kategori default ke database.
 /// Di web (preview): di-override jadi no-op.
@@ -51,12 +68,24 @@ final Provider<Future<void> Function()> bootstrapProvider =
   return () => ref.read(categoryRepositoryProvider).seedDefaultsIfEmpty();
 });
 
-/// Daftar kategori.
+/// Daftar kategori aktif (untuk pilihan input & budget).
 final StreamProvider<List<Category>> categoriesProvider =
     StreamProvider<List<Category>>((ref) {
   return ref
       .watch(categoryRepositoryProvider)
       .watchAll()
+      .map((List<CategoryRow> rows) => rows.map(_mapCategory).toList());
+});
+
+/// Daftar semua kategori, termasuk yang diarsipkan.
+///
+/// Dipakai untuk menampilkan nama/warna transaksi lama dan budget lama agar
+/// tidak berubah menjadi "Lainnya" saat kategorinya diarsipkan.
+final StreamProvider<List<Category>> allCategoriesProvider =
+    StreamProvider<List<Category>>((ref) {
+  return ref
+      .watch(categoryRepositoryProvider)
+      .watchAll(includeArchived: true)
       .map((List<CategoryRow> rows) => rows.map(_mapCategory).toList());
 });
 
