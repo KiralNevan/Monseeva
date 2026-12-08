@@ -4,6 +4,7 @@ import '../../data/models.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
+import '../theme/theme_context.dart';
 import '../utils/rupiah_formatter.dart';
 
 /// Kartu satu goal (target tabungan): ikon, nama, progress bar, nominal.
@@ -23,7 +24,7 @@ class GoalCard extends StatelessWidget {
     final double barValue = goal.ratio.clamp(0.0, 1.0);
 
     return Material(
-      color: AppColors.surface,
+      color: context.appSurface,
       borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
       child: InkWell(
         onTap: onTap,
@@ -73,7 +74,7 @@ class GoalCard extends StatelessWidget {
                           Text(
                             'Target: ${_formatDate(goal.deadline!)}',
                             style: AppTypography.smallLabel
-                                .copyWith(color: AppColors.textSecondary),
+                                .copyWith(color: context.appTextSecondary),
                           ),
                       ],
                     ),
@@ -91,7 +92,7 @@ class GoalCard extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: barValue,
                   minHeight: 8,
-                  backgroundColor: AppColors.borderLight,
+                  backgroundColor: context.appBorder,
                   valueColor: AlwaysStoppedAnimation<Color>(color),
                 ),
               ),
@@ -103,7 +104,7 @@ class GoalCard extends StatelessWidget {
                     '${RupiahFormatter.format(goal.savedAmount)} / '
                     '${RupiahFormatter.format(goal.targetAmount)}',
                     style: AppTypography.smallLabel
-                        .copyWith(color: AppColors.textSecondary),
+                        .copyWith(color: context.appTextSecondary),
                   ),
                   Text(
                     goal.isCompleted
@@ -130,8 +131,18 @@ class GoalCard extends StatelessWidget {
 
   String _formatDate(DateTime date) {
     const List<String> months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-      'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
     ];
     return '${date.day} ${months[date.month - 1]} ${date.year}';
   }

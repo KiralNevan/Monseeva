@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
+import '../theme/theme_context.dart';
 import '../utils/rupiah_formatter.dart';
 
 /// Kartu metrik dengan label, angka besar, dan badge tren.
@@ -26,7 +27,7 @@ class MetricCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.appSurface,
         borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
         boxShadow: const [
           BoxShadow(
@@ -43,13 +44,13 @@ class MetricCard extends StatelessWidget {
           Text(
             label,
             style: AppTypography.smallLabel
-                .copyWith(color: AppColors.textSecondary),
+                .copyWith(color: context.appTextSecondary),
           ),
           const SizedBox(height: AppSpacing.base),
           Text(
             RupiahFormatter.format(amount),
             style: AppTypography.amountDisplay
-                .copyWith(color: AppColors.textPrimary),
+                .copyWith(color: context.appTextPrimary),
           ),
           const SizedBox(height: AppSpacing.sm),
           if (trendPercent != null && trendPercent != 0)

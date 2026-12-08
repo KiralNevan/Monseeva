@@ -4,6 +4,7 @@ import '../summary_providers.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
+import '../theme/theme_context.dart';
 import '../utils/rupiah_formatter.dart';
 import 'category_avatar.dart';
 
@@ -33,7 +34,7 @@ class BudgetProgressCard extends StatelessWidget {
     final double barValue = status.ratio.clamp(0.0, 1.0);
 
     return Material(
-      color: AppColors.surface,
+      color: context.appSurface,
       borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
       child: InkWell(
         onTap: onTap,
@@ -78,7 +79,7 @@ class BudgetProgressCard extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: barValue,
                   minHeight: 8,
-                  backgroundColor: AppColors.borderLight,
+                  backgroundColor: context.appBorder,
                   valueColor: AlwaysStoppedAnimation<Color>(color),
                 ),
               ),
@@ -90,7 +91,7 @@ class BudgetProgressCard extends StatelessWidget {
                     '${RupiahFormatter.format(status.spent)} dari '
                     '${RupiahFormatter.format(status.limit)}',
                     style: AppTypography.smallLabel
-                        .copyWith(color: AppColors.textSecondary),
+                        .copyWith(color: context.appTextSecondary),
                   ),
                   Text(
                     status.remaining >= 0

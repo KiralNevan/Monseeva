@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/theme/theme_context.dart';
 import '../budget/budget_screen.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../goals/goals_screen.dart';
@@ -48,7 +49,7 @@ class _AppHomeShellState extends ConsumerState<AppHomeShell> {
       bottomNavigationBar: BottomAppBar(
         shape: const CircularNotchedRectangle(),
         notchMargin: 8,
-        color: AppColors.surface,
+        color: context.appSurface,
         elevation: 8,
         padding: EdgeInsets.zero,
         height: 64,
@@ -108,8 +109,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color color =
-        active ? AppColors.primary : AppColors.textSecondary;
+    final Color color = active ? AppColors.primary : context.appTextSecondary;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),

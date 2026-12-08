@@ -6,6 +6,7 @@ import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/utils/rupiah_formatter.dart';
 import '../../core/utils/transaction_filter.dart';
 import '../../core/widgets/transaction_card.dart';
@@ -50,7 +51,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         ref.watch(allCategoriesProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appBackground,
       body: SafeArea(
         child: Column(
           children: [
@@ -132,7 +133,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           const SizedBox(height: 2),
           Text(
             'Semua catatan transaksimu',
-            style: AppTypography.body.copyWith(color: AppColors.textSecondary),
+            style: AppTypography.body.copyWith(color: context.appTextSecondary),
           ),
         ],
       ),
@@ -169,7 +170,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   isExpanded: true,
                   icon: const Icon(Icons.expand_more, size: 18),
                   style: AppTypography.smallLabel
-                      .copyWith(color: AppColors.textPrimary),
+                      .copyWith(color: context.appTextPrimary),
                   items: <DropdownMenuItem<String>>[
                     const DropdownMenuItem<String>(
                       value: 'all',
@@ -212,7 +213,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   isExpanded: true,
                   icon: const Icon(Icons.expand_more, size: 18),
                   style: AppTypography.smallLabel
-                      .copyWith(color: AppColors.textPrimary),
+                      .copyWith(color: context.appTextPrimary),
                   items: <DropdownMenuItem<String>>[
                     const DropdownMenuItem<String>(
                       value: 'all',
@@ -248,9 +249,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       height: 44,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.appSurface,
         borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
-        border: Border.all(color: AppColors.borderLight),
+        border: Border.all(color: context.appBorder),
       ),
       child: child,
     );
@@ -307,7 +308,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     Text(
                       RupiahFormatter.format(dayTotal.abs()),
                       style: AppTypography.smallLabel
-                          .copyWith(color: AppColors.textSecondary),
+                          .copyWith(color: context.appTextSecondary),
                     ),
                   ],
                 ),
@@ -427,10 +428,10 @@ class _EmptyFilter extends StatelessWidget {
       child: Column(
         children: [
           const SizedBox(height: AppSpacing.x2xl),
-          const Icon(
+          Icon(
             Icons.filter_alt_off_outlined,
             size: 56,
-            color: AppColors.textSecondary,
+            color: context.appTextSecondary,
           ),
           const SizedBox(height: AppSpacing.base),
           const Text(
@@ -441,7 +442,7 @@ class _EmptyFilter extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Text(
             'Coba pilih bulan atau kategori lain.',
-            style: AppTypography.body.copyWith(color: AppColors.textSecondary),
+            style: AppTypography.body.copyWith(color: context.appTextSecondary),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.base),
@@ -466,10 +467,10 @@ class _EmptyHistory extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.receipt_long_outlined,
               size: 72,
-              color: AppColors.textSecondary,
+              color: context.appTextSecondary,
             ),
             const SizedBox(height: AppSpacing.base),
             const Text(
@@ -480,7 +481,7 @@ class _EmptyHistory extends StatelessWidget {
             Text(
               'Yuk mulai catat transaksi pertamamu!',
               style:
-                  AppTypography.body.copyWith(color: AppColors.textSecondary),
+                  AppTypography.body.copyWith(color: context.appTextSecondary),
               textAlign: TextAlign.center,
             ),
           ],

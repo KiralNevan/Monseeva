@@ -5,6 +5,7 @@ import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/theme/theme_context.dart';
 import '../../data/repositories/settings_repository.dart';
 
 /// Layar pembuka / onboarding.
@@ -88,7 +89,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     width: active ? 24 : 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: active ? AppColors.primary : AppColors.borderLight,
+                      color: active ? AppColors.primary : context.appBorder,
                       borderRadius: BorderRadius.circular(999),
                     ),
                   );
@@ -115,7 +116,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               Text(
                 'Gratis selamanya • Data aman di HP kamu',
                 style: AppTypography.smallLabel
-                    .copyWith(color: AppColors.textSecondary),
+                    .copyWith(color: context.appTextSecondary),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -186,7 +187,7 @@ class _OnboardPage extends StatelessWidget {
         Text(
           subtitle,
           style: AppTypography.body.copyWith(
-            color: AppColors.textSecondary,
+            color: context.appTextSecondary,
             height: 1.5,
           ),
           textAlign: TextAlign.center,

@@ -5,6 +5,7 @@ import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/theme/theme_context.dart';
 import '../../data/models.dart';
 
 /// Menampilkan modal untuk membuat / mengubah goal.
@@ -42,7 +43,18 @@ class _AddGoalSheetState extends ConsumerState<_AddGoalSheet> {
 
   /// Emoji pilihan untuk ikon goal.
   static const List<String> _icons = <String>[
-    '🎯', '💻', '📱', '🎧', '📚', '✈️', '🏠', '🛵', '👟', '🎮', '🎸', '💰',
+    '🎯',
+    '💻',
+    '📱',
+    '🎧',
+    '📚',
+    '✈️',
+    '🏠',
+    '🛵',
+    '👟',
+    '🎮',
+    '🎸',
+    '💰',
   ];
   String _icon = '🎯';
 
@@ -140,8 +152,8 @@ class _AddGoalSheetState extends ConsumerState<_AddGoalSheet> {
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
       child: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
+        decoration: BoxDecoration(
+          color: context.appSurface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
         padding: const EdgeInsets.fromLTRB(
@@ -160,7 +172,7 @@ class _AddGoalSheetState extends ConsumerState<_AddGoalSheet> {
                   width: 44,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.borderLight,
+                    color: context.appBorder,
                     borderRadius: BorderRadius.circular(999),
                   ),
                 ),
@@ -201,7 +213,7 @@ class _AddGoalSheetState extends ConsumerState<_AddGoalSheet> {
               Text(
                 'Ikon',
                 style: AppTypography.smallLabel
-                    .copyWith(color: AppColors.textSecondary),
+                    .copyWith(color: context.appTextSecondary),
               ),
               const SizedBox(height: AppSpacing.sm),
               Wrap(
@@ -217,13 +229,13 @@ class _AddGoalSheetState extends ConsumerState<_AddGoalSheet> {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: _icon == emoji
-                              ? AppColors.primaryLight
-                              : AppColors.background,
+                              ? context.appPrimaryLight
+                              : context.appBackground,
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: _icon == emoji
                                 ? AppColors.primary
-                                : AppColors.borderLight,
+                                : context.appBorder,
                             width: 2,
                           ),
                         ),
@@ -242,16 +254,16 @@ class _AddGoalSheetState extends ConsumerState<_AddGoalSheet> {
                 child: Container(
                   padding: const EdgeInsets.all(AppSpacing.base),
                   decoration: BoxDecoration(
-                    color: AppColors.background,
+                    color: context.appBackground,
                     borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-                    border: Border.all(color: AppColors.borderLight),
+                    border: Border.all(color: context.appBorder),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.calendar_today_outlined,
                         size: 18,
-                        color: AppColors.textSecondary,
+                        color: context.appTextSecondary,
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
@@ -261,8 +273,8 @@ class _AddGoalSheetState extends ConsumerState<_AddGoalSheet> {
                               : 'Tenggat: ${_formatDate(_deadline!)}',
                           style: AppTypography.body.copyWith(
                             color: _deadline == null
-                                ? AppColors.textSecondary
-                                : AppColors.textPrimary,
+                                ? context.appTextSecondary
+                                : context.appTextPrimary,
                           ),
                         ),
                       ),
@@ -307,6 +319,5 @@ class _AddGoalSheetState extends ConsumerState<_AddGoalSheet> {
     );
   }
 
-  String _formatDate(DateTime date) =>
-      '${date.day}/${date.month}/${date.year}';
+  String _formatDate(DateTime date) => '${date.day}/${date.month}/${date.year}';
 }

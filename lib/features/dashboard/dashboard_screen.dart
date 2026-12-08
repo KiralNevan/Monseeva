@@ -7,6 +7,7 @@ import '../../core/summary_providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/donut_breakdown.dart';
 import '../../core/widgets/hero_balance_card.dart';
 import '../../core/widgets/insight_card.dart';
@@ -34,7 +35,7 @@ class DashboardScreen extends ConsumerWidget {
             : 'Ringkasan bulan yang dipilih';
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appBackground,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -116,14 +117,14 @@ class DashboardScreen extends ConsumerWidget {
               const SizedBox(height: 2),
               Text(
                 'Yuk atur uangmu hari ini',
-                style:
-                    AppTypography.body.copyWith(color: AppColors.textSecondary),
+                style: AppTypography.body
+                    .copyWith(color: context.appTextSecondary),
               ),
             ],
           ),
         ),
         Material(
-          color: AppColors.primaryLight,
+          color: context.appPrimaryLight,
           shape: const CircleBorder(),
           child: InkWell(
             customBorder: const CircleBorder(),
@@ -208,7 +209,7 @@ class _ErrorBox extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.appSurface,
         borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
       ),
       child: Text('Terjadi kesalahan: $message'),

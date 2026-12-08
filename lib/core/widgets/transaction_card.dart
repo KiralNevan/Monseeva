@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
+import '../theme/theme_context.dart';
 import '../utils/rupiah_formatter.dart';
 import 'category_avatar.dart';
 
@@ -34,7 +35,7 @@ class TransactionCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.appSurface,
         borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
         boxShadow: const [
           BoxShadow(
@@ -71,9 +72,11 @@ class TransactionCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        note.isNotEmpty ? '$note · ${_formatTime()}' : _formatTime(),
+                        note.isNotEmpty
+                            ? '$note · ${_formatTime()}'
+                            : _formatTime(),
                         style: AppTypography.smallLabel
-                            .copyWith(color: AppColors.textSecondary),
+                            .copyWith(color: context.appTextSecondary),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),

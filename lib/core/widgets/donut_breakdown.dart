@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
+import '../theme/theme_context.dart';
 
 /// Data satu segmen donut.
 class DonutSlice {
@@ -31,13 +32,14 @@ class DonutBreakdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final int total = data.fold<int>(0, (int sum, DonutSlice s) => sum + s.amount);
+    final int total =
+        data.fold<int>(0, (int sum, DonutSlice s) => sum + s.amount);
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.appSurface,
         borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
         boxShadow: const [
           BoxShadow(
@@ -63,7 +65,7 @@ class DonutBreakdown extends StatelessWidget {
                       width: 64,
                       height: 64,
                       decoration: BoxDecoration(
-                        color: AppColors.primaryLight,
+                        color: context.appPrimaryLight,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
@@ -76,14 +78,14 @@ class DonutBreakdown extends StatelessWidget {
                     Text(
                       'Belum ada pengeluaran bulan ini',
                       style: AppTypography.body
-                          .copyWith(color: AppColors.textSecondary),
+                          .copyWith(color: context.appTextSecondary),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 2),
                     Text(
                       'Yuk mulai catat pengeluaranmu',
                       style: AppTypography.smallLabel
-                          .copyWith(color: AppColors.textSecondary),
+                          .copyWith(color: context.appTextSecondary),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -103,7 +105,8 @@ class DonutBreakdown extends StatelessWidget {
                 Expanded(
                   child: Column(
                     children: data
-                        .map((DonutSlice s) => _LegendItem(slice: s, total: total))
+                        .map((DonutSlice s) =>
+                            _LegendItem(slice: s, total: total))
                         .toList(),
                   ),
                 ),
@@ -166,7 +169,7 @@ class _LegendItem extends StatelessWidget {
           Text(
             '${pct.toStringAsFixed(0)}%',
             style: AppTypography.smallLabel
-                .copyWith(color: AppColors.textSecondary),
+                .copyWith(color: context.appTextSecondary),
           ),
         ],
       ),

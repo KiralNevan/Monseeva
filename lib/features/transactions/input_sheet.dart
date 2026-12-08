@@ -5,6 +5,7 @@ import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/utils/rupiah_formatter.dart';
 import '../../data/models.dart';
 
@@ -119,8 +120,7 @@ class _InputSheetState extends ConsumerState<_InputSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final AsyncValue<List<Category>> catAsync =
-        ref.watch(categoriesProvider);
+    final AsyncValue<List<Category>> catAsync = ref.watch(categoriesProvider);
 
     return Padding(
       padding: EdgeInsets.only(
@@ -133,8 +133,8 @@ class _InputSheetState extends ConsumerState<_InputSheet> {
         expand: false,
         builder: (BuildContext context, ScrollController scrollController) {
           return Container(
-            decoration: const BoxDecoration(
-              color: AppColors.surface,
+            decoration: BoxDecoration(
+              color: context.appSurface,
               borderRadius: BorderRadius.vertical(
                 top: Radius.circular(28),
               ),
@@ -146,7 +146,7 @@ class _InputSheetState extends ConsumerState<_InputSheet> {
                   width: 44,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.borderLight,
+                    color: context.appBorder,
                     borderRadius: BorderRadius.circular(999),
                   ),
                 ),
@@ -187,7 +187,7 @@ class _InputSheetState extends ConsumerState<_InputSheet> {
       height: 44,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.primaryLight,
+        color: context.appPrimaryLight,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
@@ -217,7 +217,7 @@ class _InputSheetState extends ConsumerState<_InputSheet> {
           child: Text(
             label,
             style: AppTypography.smallLabel.copyWith(
-              color: active ? Colors.white : AppColors.textSecondary,
+              color: active ? Colors.white : context.appTextSecondary,
               fontWeight: active ? FontWeight.w600 : FontWeight.normal,
             ),
           ),
@@ -233,7 +233,7 @@ class _InputSheetState extends ConsumerState<_InputSheet> {
         Text(
           'Nominal',
           style: AppTypography.smallLabel
-              .copyWith(color: AppColors.textSecondary),
+              .copyWith(color: context.appTextSecondary),
         ),
         const SizedBox(height: 4),
         Text(
@@ -284,9 +284,9 @@ class _InputSheetState extends ConsumerState<_InputSheet> {
               ActionChip(
                 label: Text('+${RupiahFormatter.format(preset)}'),
                 onPressed: () => _addPreset(preset),
-                backgroundColor: AppColors.primaryLight,
-                labelStyle: AppTypography.smallLabel
-                    .copyWith(color: AppColors.primary),
+                backgroundColor: context.appPrimaryLight,
+                labelStyle:
+                    AppTypography.smallLabel.copyWith(color: AppColors.primary),
                 side: BorderSide.none,
               ),
           ],
@@ -324,9 +324,8 @@ class _InputSheetState extends ConsumerState<_InputSheet> {
         width: 76,
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         decoration: BoxDecoration(
-          color: selected
-              ? color.withValues(alpha: 0.15)
-              : AppColors.background,
+          color:
+              selected ? color.withValues(alpha: 0.15) : context.appBackground,
           borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
           border: Border.all(
             color: selected ? color : Colors.transparent,
@@ -376,7 +375,7 @@ class _InputSheetState extends ConsumerState<_InputSheet> {
 
   Widget _keypadButton(String key) {
     return Material(
-      color: AppColors.background,
+      color: context.appBackground,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),

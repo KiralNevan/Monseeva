@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
+import '../theme/theme_context.dart';
 
 /// Toggle pill untuk memilih salah satu dari beberapa opsi.
 class PillToggle extends StatelessWidget {
@@ -23,7 +24,7 @@ class PillToggle extends StatelessWidget {
       height: AppSpacing.pillToggleHeight,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.primaryLight,
+        color: context.appPrimaryLight,
         borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
       ),
       child: Row(
@@ -43,9 +44,8 @@ class PillToggle extends StatelessWidget {
                 child: Text(
                   options[index],
                   style: AppTypography.smallLabel.copyWith(
-                    color: active ? Colors.white : AppColors.textSecondary,
-                    fontWeight:
-                        active ? FontWeight.w600 : FontWeight.normal,
+                    color: active ? Colors.white : context.appTextSecondary,
+                    fontWeight: active ? FontWeight.w600 : FontWeight.normal,
                   ),
                 ),
               ),
