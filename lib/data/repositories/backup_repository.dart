@@ -126,6 +126,9 @@ class BackupRepository {
       'isDefault': row.isDefault,
       'isArchived': row.isArchived,
       'createdAt': row.createdAt.toIso8601String(),
+      'updatedAt': row.updatedAt?.toIso8601String(),
+      'deletedAt': row.deletedAt?.toIso8601String(),
+      'syncStatus': row.syncStatus,
     };
   }
 
@@ -153,6 +156,8 @@ class BackupRepository {
       'month': row.month,
       'createdAt': row.createdAt.toIso8601String(),
       'updatedAt': row.updatedAt?.toIso8601String(),
+      'deletedAt': row.deletedAt?.toIso8601String(),
+      'syncStatus': row.syncStatus,
     };
   }
 
@@ -173,6 +178,7 @@ class BackupRepository {
   }
 
   CategoriesCompanion _categoryFromJson(Map<String, dynamic> json) {
+    final DateTime createdAt = _date(json, 'createdAt');
     return CategoriesCompanion.insert(
       id: _string(json, 'id'),
       name: _string(json, 'name'),
@@ -181,7 +187,10 @@ class BackupRepository {
       type: Value(_string(json, 'type')),
       isDefault: Value(_bool(json, 'isDefault')),
       isArchived: Value(_bool(json, 'isArchived')),
-      createdAt: Value(_date(json, 'createdAt')),
+      createdAt: Value(createdAt),
+      updatedAt: Value(_nullableDate(json, 'updatedAt') ?? createdAt),
+      deletedAt: Value(_nullableDate(json, 'deletedAt')),
+      syncStatus: Value(_stringOr(json, 'syncStatus', 'local')),
     );
   }
 
@@ -209,6 +218,8 @@ class BackupRepository {
       month: _int(json, 'month'),
       createdAt: Value(_date(json, 'createdAt')),
       updatedAt: Value(_nullableDate(json, 'updatedAt')),
+      deletedAt: Value(_nullableDate(json, 'deletedAt')),
+      syncStatus: Value(_stringOr(json, 'syncStatus', 'local')),
     );
   }
 
@@ -257,6 +268,13 @@ class BackupRepository {
 
   String _string(Map<String, dynamic> json, String key) {
     final Object? value = json[key];
+    if (value is String) return value;
+    throw FormatException('Field "$key" harus berupa teks');
+  }
+
+  String _stringOr(Map<String, dynamic> json, String key, String fallback) {
+    final Object? value = json[key];
+    if (value == null) return fallback;
     if (value is String) return value;
     throw FormatException('Field "$key" harus berupa teks');
   }

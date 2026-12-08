@@ -65,7 +65,13 @@ final StreamProvider<bool> onboardedProvider = StreamProvider<bool>((ref) {
 /// Di web (preview): di-override jadi no-op.
 final Provider<Future<void> Function()> bootstrapProvider =
     Provider<Future<void> Function()>((ref) {
-  return () => ref.read(categoryRepositoryProvider).seedDefaultsIfEmpty();
+  return () async {
+    final CategoryRepository categories = ref.read(categoryRepositoryProvider);
+    final BudgetRepository budgets = ref.read(budgetRepositoryProvider);
+    await categories.seedDefaultsIfEmpty();
+    await categories.normalizeDefaultCategoryIds();
+    await budgets.normalizeBudgetIds();
+  };
 });
 
 /// Daftar kategori aktif (untuk pilihan input & budget).

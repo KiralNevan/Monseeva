@@ -4,7 +4,7 @@ class AppConstants {
 
   // Database
   static const String dbName = 'monseeva.db';
-  static const int dbVersion = 1;
+  static const int dbVersion = 3;
 
   // App Metadata
   static const String appName = 'Monseeva';

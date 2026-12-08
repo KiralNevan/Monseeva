@@ -14,11 +14,17 @@ class Categories extends Table {
   TextColumn get name => text()();
   TextColumn get icon => text()();
   TextColumn get color => text()();
+
   /// 'income' | 'expense'
   TextColumn get type => text().withDefault(const Constant('expense'))();
   BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
   BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  /// 'local' | 'synced' | 'pendingDelete'
+  TextColumn get syncStatus => text().withDefault(const Constant('local'))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -28,8 +34,10 @@ class Categories extends Table {
 @DataClassName('TransactionRow')
 class Transactions extends Table {
   TextColumn get id => text()();
+
   /// 'income' | 'expense'
   TextColumn get type => text()();
+
   /// Nominal dalam rupiah (selalu positif)
   IntColumn get amount => integer()();
   TextColumn get categoryId => text()();
@@ -38,6 +46,7 @@ class Transactions extends Table {
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().nullable()();
   DateTimeColumn get deletedAt => dateTime().nullable()();
+
   /// 'local' | 'synced' | 'pendingDelete'
   TextColumn get syncStatus => text().withDefault(const Constant('local'))();
 
@@ -53,13 +62,19 @@ class Transactions extends Table {
 class Budgets extends Table {
   TextColumn get id => text()();
   TextColumn get categoryId => text()();
+
   /// Limit dalam rupiah (selalu positif).
   IntColumn get amount => integer()();
+
   /// Periode budget.
   IntColumn get year => integer()();
   IntColumn get month => integer()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().nullable()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  /// 'local' | 'synced' | 'pendingDelete'
+  TextColumn get syncStatus => text().withDefault(const Constant('local'))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -89,10 +104,13 @@ class AppSettings extends Table {
 class Goals extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
+
   /// Nominal target (selalu positif, dalam rupiah).
   IntColumn get targetAmount => integer()();
+
   /// Nominal yang sudah terkumpul (default 0).
   IntColumn get savedAmount => integer().withDefault(const Constant(0))();
+
   /// Tenggat opsional.
   DateTimeColumn get deadline => dateTime().nullable()();
   TextColumn get icon => text().withDefault(const Constant('🎯'))();
@@ -100,6 +118,7 @@ class Goals extends Table {
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().nullable()();
   DateTimeColumn get deletedAt => dateTime().nullable()();
+
   /// 'local' | 'synced' | 'pendingDelete'
   TextColumn get syncStatus => text().withDefault(const Constant('local'))();
 
@@ -115,7 +134,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -126,6 +145,14 @@ class AppDatabase extends _$AppDatabase {
           // v1 -> v2: tambah tabel Goals. Aditif, data lama tetap aman.
           if (from < 2) {
             await m.createTable(goals);
+          }
+          // v2 -> v3: kolom sinkronisasi. Aditif, data lama tetap aman.
+          if (from < 3) {
+            await m.addColumn(categories, categories.updatedAt);
+            await m.addColumn(categories, categories.deletedAt);
+            await m.addColumn(categories, categories.syncStatus);
+            await m.addColumn(budgets, budgets.deletedAt);
+            await m.addColumn(budgets, budgets.syncStatus);
           }
         },
       );
