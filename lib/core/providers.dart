@@ -43,6 +43,16 @@ final Provider<SettingsRepository> settingsRepositoryProvider =
   return SettingsRepository(ref.watch(databaseProvider));
 });
 
+/// Apakah user sudah pernah menyelesaikan onboarding.
+///
+/// Dibaca dari tabel settings supaya tidak muncul setiap app dibuka.
+final StreamProvider<bool> onboardedProvider = StreamProvider<bool>((ref) {
+  return ref
+      .watch(settingsRepositoryProvider)
+      .watch(SettingsRepository.keyOnboarded)
+      .map((String? value) => value == 'true');
+});
+
 /// Aksi bootstrap saat user menekan "Mulai".
 /// Di aplikasi asli: seed kategori default ke database.
 /// Di web (preview): di-override jadi no-op.

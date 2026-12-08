@@ -5,7 +5,7 @@ import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
-import '../home/app_home_shell.dart';
+import '../../data/repositories/settings_repository.dart';
 
 /// Layar pembuka / onboarding.
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -28,18 +28,25 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Future<void> _start() async {
     setState(() => _seeding = true);
-    await ref.read(bootstrapProvider)();
-    if (!mounted) return;
-    setState(() => _seeding = false);
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => const AppHomeShell(),
-      ),
-    );
+    try {
+      await ref.read(bootstrapProvider)();
+      await ref
+          .read(settingsRepositoryProvider)
+          .set(SettingsRepository.keyOnboarded, 'true');
+      // OnboardingGate mendengarkan setting di atas dan otomatis
+      // mengganti layar ke beranda.
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _seeding = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal menyiapkan data: $e')),
+      );
+    }
   }
 
   @override
-  Widget build(BuildContext context) {    return Scaffold(
+  Widget build(BuildContext context) {
+    return Scaffold(
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.x2xl),
@@ -54,8 +61,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       icon: Icons.account_balance_wallet_outlined,
                       imagePath: 'assets/monseeva_logo.png',
                       title: 'Monseeva',
-                      subtitle:
-                          'Kelola keuanganmu\njadi lebih santai',
+                      subtitle: 'Kelola keuanganmu\njadi lebih santai',
                     ),
                     _OnboardPage(
                       icon: Icons.bolt_outlined,
@@ -82,9 +88,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     width: active ? 24 : 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: active
-                          ? AppColors.primary
-                          : AppColors.borderLight,
+                      color: active ? AppColors.primary : AppColors.borderLight,
                       borderRadius: BorderRadius.circular(999),
                     ),
                   );

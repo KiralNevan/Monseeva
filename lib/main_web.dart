@@ -14,7 +14,7 @@ import 'core/providers.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode_provider.dart';
 import 'data/models.dart';
-import 'features/onboarding/onboarding_screen.dart';
+import 'features/onboarding/onboarding_gate.dart';
 
 // ---- Data dummy ----
 
@@ -139,13 +139,15 @@ void main() async {
   runApp(
     ProviderScope(
       overrides: [
-        categoriesProvider.overrideWith((ref) => Stream.value(_dummyCategories)),
+        categoriesProvider
+            .overrideWith((ref) => Stream.value(_dummyCategories)),
         allTransactionsProvider
             .overrideWith((ref) => Stream.value(_dummyTransactions())),
         allBudgetsProvider.overrideWith((ref) => Stream.value(_dummyBudgets())),
         allGoalsProvider.overrideWith((ref) => Stream.value(_dummyGoals())),
         themeModeProvider.overrideWith((ref) => ThemeMode.light),
         bootstrapProvider.overrideWithValue(() async {}),
+        onboardedProvider.overrideWith((ref) => Stream<bool>.value(true)),
       ],
       child: const _WebPreviewApp(),
     ),
@@ -161,7 +163,7 @@ class _WebPreviewApp extends StatelessWidget {
       title: 'Monseeva (Preview)',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const OnboardingScreen(),
+      home: const OnboardingGate(),
     );
   }
 }
