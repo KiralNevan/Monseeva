@@ -30,6 +30,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   share_plus: ^13.3.1
   file_picker: ^13.5.0
+  supabase_flutter: ^2.18.4
 
 dev_dependencies:
   flutter_test:

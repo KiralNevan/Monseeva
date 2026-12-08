@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'core/backend/backend_config.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode_provider.dart';
 import 'features/onboarding/onboarding_gate.dart';
@@ -9,6 +11,17 @@ import 'features/onboarding/onboarding_gate.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('id_ID', null);
+  if (BackendConfig.isConfigured) {
+    try {
+      await Supabase.initialize(
+        url: BackendConfig.supabaseUrl,
+        publishableKey: BackendConfig.supabaseKey,
+      );
+      BackendConfig.markInitialized();
+    } catch (_) {
+      // Aplikasi tetap bisa dipakai offline tanpa backend.
+    }
+  }
   runApp(
     const ProviderScope(child: MonseevaApp()),
   );

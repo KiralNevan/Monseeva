@@ -62,4 +62,18 @@ class SettingsRepository {
       );
     });
   }
+
+  /// Hapus seluruh data lokal, termasuk kategori & settings.
+  ///
+  /// Dipakai saat user menghapus akun: setelah data cloud dihapus, perangkat
+  /// tidak boleh menyisakan salinan data lama.
+  Future<void> clearAllLocalData() async {
+    await db.transaction(() async {
+      await db.delete(db.transactions).go();
+      await db.delete(db.budgets).go();
+      await db.delete(db.goals).go();
+      await db.delete(db.categories).go();
+      await db.delete(db.appSettings).go();
+    });
+  }
 }

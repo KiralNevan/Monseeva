@@ -7,7 +7,7 @@ dipakai tanpa konfigurasi ini (mode lokal).
 
 1. Daftar/masuk ke [supabase.com](https://supabase.com).
 2. New project → pilih region **Southeast Asia (Singapore)**.
-3. Simpan **Project URL** dan **anon public key**.
+3. Simpan **Project URL** dan **publishable key** (atau anon key lama).
 
 ## 2. Jalankan migration
 
@@ -39,7 +39,7 @@ repo.
 ```bash
 flutter run \
   --dart-define=SUPABASE_URL=https://xxxx.supabase.co \
-  --dart-define=SUPABASE_ANON_KEY=xxxx
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=xxxx
 ```
 
 Untuk build release:
@@ -47,7 +47,7 @@ Untuk build release:
 ```bash
 flutter build appbundle --release \
   --dart-define=SUPABASE_URL=https://xxxx.supabase.co \
-  --dart-define=SUPABASE_ANON_KEY=xxxx
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=xxxx
 ```
 
 ## 5. Auth
@@ -61,7 +61,7 @@ flutter build appbundle --release \
 
 ## 6. Keamanan
 
-- Anon key boleh ada di app (public); RLS membatasi data per user.
+- Anon/publishable key boleh ada di app (public); RLS membatasi data per user.
 - Service role key hanya di Edge Function/secret, tidak pernah di Flutter.
 - Jangan commit `.env`, key, atau service role.
 - Uji RLS: login sebagai user A, pastikan tidak bisa membaca data user B.

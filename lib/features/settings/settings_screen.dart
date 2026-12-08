@@ -13,6 +13,7 @@ import '../../core/utils/backup_file_service.dart';
 import '../../core/utils/csv_exporter.dart';
 import '../../data/models.dart';
 import '../../data/repositories/settings_repository.dart';
+import '../account/account_screen.dart';
 
 /// Layar pengaturan aplikasi: tema, ekspor data, hapus data, tentang.
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -220,6 +221,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           AppSpacing.x2xl,
         ),
         children: [
+          _sectionTitle('Akun', textSecondary),
+          _card(
+            surface,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.cloud_outlined),
+                title: Text(
+                  'Akun & Sinkronisasi',
+                  style: TextStyle(color: textPrimary),
+                ),
+                subtitle: Text(
+                  'Opsional — sinkronkan data antar HP',
+                  style: TextStyle(color: textSecondary),
+                ),
+                onTap: _busy
+                    ? null
+                    : () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const AccountScreen(),
+                          ),
+                        ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
           _sectionTitle('Tampilan', textSecondary),
           _card(
             surface,

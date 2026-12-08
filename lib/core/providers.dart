@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/database/app_database.dart';
 import '../data/models.dart';
@@ -8,10 +9,28 @@ import '../data/repositories/category_repository.dart';
 import '../data/repositories/goal_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/transaction_repository.dart';
+import 'backend/auth_service.dart';
+import 'backend/backend_config.dart';
 
 /// Single instance database.
 final Provider<AppDatabase> databaseProvider = Provider<AppDatabase>((ref) {
   return AppDatabase();
+});
+
+/// Auth service. Nonaktif kalau Supabase tidak dikonfigurasi.
+final Provider<AuthService> authServiceProvider = Provider<AuthService>((ref) {
+  if (!BackendConfig.isAvailable) return const DisabledAuthService();
+  return SupabaseAuthService(Supabase.instance.client);
+});
+
+/// User yang sedang login (null = mode lokal).
+final StreamProvider<AppUser?> authStateProvider = StreamProvider<AppUser?>(
+  (ref) => ref.watch(authServiceProvider).authStateChanges,
+);
+
+/// Apakah build ini punya konfigurasi backend.
+final Provider<bool> backendConfiguredProvider = Provider<bool>((ref) {
+  return ref.watch(authServiceProvider).isConfigured;
 });
 
 /// Repository transaksi.
