@@ -35,6 +35,17 @@ final Provider<bool> backendConfiguredProvider = Provider<bool>((ref) {
   return ref.watch(authServiceProvider).isConfigured;
 });
 
+/// Apakah build ini punya konfigurasi backend yang siap dipakai.
+final Provider<bool> backendAvailableProvider = Provider<bool>((ref) {
+  return ref.watch(authServiceProvider).isConfigured;
+});
+
+/// Nama panggilan untuk sapaan dashboard.
+final Provider<String> userNameProvider = Provider<String>((ref) {
+  final AppUser? user = ref.watch(authStateProvider).valueOrNull;
+  return user?.name.trim() ?? '';
+});
+
 /// Service sync (null kalau backend tidak aktif).
 final Provider<SyncService?> syncServiceProvider =
     Provider<SyncService?>((ref) {

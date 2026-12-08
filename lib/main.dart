@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:supabase_auth_ui/supabase_auth_ui.dart';
 
-import 'core/backend/auth_service.dart';
 import 'core/backend/backend_config.dart';
-import 'core/backend/sync_service.dart';
-import 'core/providers.dart';
+import 'core/localization/auth_ui_localizations.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode_provider.dart';
-import 'features/onboarding/onboarding_gate.dart';
+import 'features/startup/startup_gate.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -42,19 +40,6 @@ class _MonseevaAppState extends ConsumerState<MonseevaApp> {
   void initState() {
     super.initState();
     _loadTheme();
-    _syncOnStartup();
-  }
-
-  /// Sync diam-diam saat app dibuka kalau user sudah login.
-  Future<void> _syncOnStartup() async {
-    final SyncService? sync = ref.read(syncServiceProvider);
-    final AppUser? user = ref.read(authServiceProvider).currentUser;
-    if (sync == null || user == null) return;
-    try {
-      await sync.sync(userId: user.id);
-    } catch (_) {
-      // Sync gagal saat startup tidak boleh menghalangi pemakaian offline.
-    }
   }
 
   /// Muat tema tersimpan dari database setelah frame pertama.
@@ -77,7 +62,13 @@ class _MonseevaAppState extends ConsumerState<MonseevaApp> {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: mode,
-      home: const OnboardingGate(),
+      locale: const Locale('id'),
+      supportedLocales: const <Locale>[Locale('id'), Locale('en')],
+      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+        IdAuthLocalizationsDelegate(),
+        ...SupabaseAuthUILocalizations.localizationsDelegates,
+      ],
+      home: const StartupGate(),
     );
   }
 }

@@ -34,8 +34,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       await ref
           .read(settingsRepositoryProvider)
           .set(SettingsRepository.keyOnboarded, 'true');
-      // OnboardingGate mendengarkan setting di atas dan otomatis
-      // mengganti layar ke beranda.
+      // StartupGate mendengarkan setting di atas dan otomatis
+      // mengganti layar ke Auth.
     } catch (e) {
       if (!mounted) return;
       setState(() => _seeding = false);
@@ -45,82 +45,103 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     }
   }
 
+  void _nextPage() {
+    if (_page >= 2) return;
+    _controller.nextPage(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.x2xl),
-          child: Column(
-            children: [
-              Expanded(
-                child: PageView(
-                  controller: _controller,
-                  onPageChanged: (int i) => setState(() => _page = i),
-                  children: const [
-                    _OnboardPage(
-                      icon: Icons.account_balance_wallet_outlined,
-                      imagePath: 'assets/monseeva_logo.png',
-                      title: 'Monseeva',
-                      subtitle: 'Kelola keuanganmu\njadi lebih santai',
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.x2xl),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: PageView(
+                      controller: _controller,
+                      onPageChanged: (int i) => setState(() => _page = i),
+                      children: const [
+                        _OnboardPage(
+                          icon: Icons.account_balance_wallet_outlined,
+                          imagePath: 'assets/monseeva_logo.png',
+                          title: 'Monseeva',
+                          subtitle: 'Kelola keuanganmu\njadi lebih santai',
+                        ),
+                        _OnboardPage(
+                          icon: Icons.bolt_outlined,
+                          title: 'Catat Super Cepat',
+                          subtitle:
+                              'Catat pemasukan & pengeluaran\ndalam hitungan detik',
+                        ),
+                        _OnboardPage(
+                          icon: Icons.shield_outlined,
+                          title: 'Akunmu, Datamu',
+                          subtitle:
+                              'Akun wajib untuk menyimpan cadangan\ndan sync antar perangkat',
+                        ),
+                      ],
                     ),
-                    _OnboardPage(
-                      icon: Icons.bolt_outlined,
-                      title: 'Catat Super Cepat',
-                      subtitle:
-                          'Catat pemasukan & pengeluaran\ndalam hitungan detik',
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List<Widget>.generate(3, (int i) {
+                      final bool active = i == _page;
+                      return AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        width: active ? 24 : 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: active ? AppColors.primary : context.appBorder,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      );
+                    }),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed:
+                          _seeding ? null : (_page < 2 ? _nextPage : _start),
+                      child: _seeding
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Text(_page < 2 ? 'Lanjut' : 'Mulai'),
                     ),
-                    _OnboardPage(
-                      icon: Icons.shield_outlined,
-                      title: 'Data Aman di HP',
-                      subtitle:
-                          'Tanpa login wajib.\nLogin hanya jika mau sync antar perangkat',
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    'Akun wajib • Data bisa dipulihkan',
+                    style: AppTypography.smallLabel
+                        .copyWith(color: context.appTextSecondary),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
               ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List<Widget>.generate(3, (int i) {
-                  final bool active = i == _page;
-                  return AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    width: active ? 24 : 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: active ? AppColors.primary : context.appBorder,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                  );
-                }),
+            ),
+            Positioned(
+              top: 0,
+              right: 0,
+              child: TextButton(
+                onPressed: _seeding ? null : _start,
+                child: const Text('Lewati'),
               ),
-              const SizedBox(height: AppSpacing.xl),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _seeding ? null : _start,
-                  child: _seeding
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : Text(_page == 2 ? 'Mulai Sekarang' : 'Lanjut'),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                'Gratis selamanya • Data aman di HP kamu',
-                style: AppTypography.smallLabel
-                    .copyWith(color: context.appTextSecondary),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

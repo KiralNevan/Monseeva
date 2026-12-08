@@ -186,7 +186,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
 
   Future<void> _signOut() async {
     await ref.read(authServiceProvider).signOut();
-    _snack('Kamu sudah keluar. Data lokal tetap ada.');
+    if (!mounted) return;
+    Navigator.of(context).popUntil((Route<void> route) => route.isFirst);
+    _snack('Kamu sudah keluar.');
   }
 
   Future<void> _deleteAccount() async {

@@ -4,8 +4,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class AppUser {
   final String id;
   final String email;
+  final String name;
 
-  const AppUser({required this.id, required this.email});
+  const AppUser({
+    required this.id,
+    required this.email,
+    this.name = '',
+  });
 }
 
 /// Error auth dengan pesan yang aman ditampilkan ke user.
@@ -176,7 +181,15 @@ class SupabaseAuthService implements AuthService {
 
   AppUser? _mapUser(User? user) {
     if (user == null) return null;
-    return AppUser(id: user.id, email: user.email ?? '');
+    final Map<String, dynamic> meta = user.userMetadata ?? <String, dynamic>{};
+    final String email = user.email ?? '';
+    final String rawName = (meta['full_name'] ?? meta['name'] ?? '').toString();
+    final String fallback = email.contains('@') ? email.split('@').first : '';
+    return AppUser(
+      id: user.id,
+      email: email,
+      name: rawName.trim().isEmpty ? fallback : rawName.trim(),
+    );
   }
 
   String _friendlyMessage(String message) {

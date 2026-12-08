@@ -22,10 +22,10 @@ Aplikasi pencatat keuangan sederhana untuk mahasiswa yang baru belajar mengelola
 - ✅ Riwayat transaksi terfilter per bulan & kategori
 - ✅ **Dark mode** + layar Pengaturan
 - ✅ **Backup/restore data penuh (JSON)** + ekspor CSV yang bisa dibagikan
-- ✅ Onboarding hanya muncul sekali
-- ✅ **Sync opsional antar perangkat** (Supabase, email/password)
-- ✅ Offline-first (data tetap lokal; sync hanya jika login)
-- ✅ Login tidak wajib — aplikasi tetap jalan tanpa akun
+- ✅ Onboarding 3 halaman + login wajib (Google/email)
+- ✅ **Sync otomatis antar perangkat** (Supabase)
+- ✅ Offline-first setelah login pertama; data lokal + cloud
+- ✅ Login wajib — akun dipakai untuk backup & pemulihan
 - ✅ Bahasa Indonesia friendly
 
 ---
@@ -71,8 +71,13 @@ lalu jalankan:
 ```bash
 flutter run \
   --dart-define=SUPABASE_URL=https://xxxx.supabase.co \
-  --dart-define=SUPABASE_PUBLISHABLE_KEY=xxxx
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=xxxx \
+  --dart-define=GOOGLE_AUTH_ENABLED=true
 ```
+
+`GOOGLE_AUTH_ENABLED` opsional; kalau false, tombol Google disembunyikan dan
+email/password tetap dipakai. Setup provider Google ada di
+[`supabase/README.md`](./supabase/README.md).
 
 Detail arsitektur ada di [`BACKEND-SYNC.md`](./BACKEND-SYNC.md).
 
@@ -109,6 +114,7 @@ monseeva/
 ├── lib/
 │   ├── core/
 │   │   ├── backend/            # Supabase auth + sync engine
+│   │   ├── localization/       # Terjemahan widget auth
 │   │   ├── theme/              # App colors, typography, spacing
 │   │   ├── widgets/            # Reusable UI components
 │   │   ├── utils/              # Formatters & helpers
@@ -119,7 +125,7 @@ monseeva/
 │   │   │   └── schema/         # Table definitions
 │   │   └── repositories/       # Data access layer
 │   └── main.dart               # Entry point
-├── supabase/                   # SQL migration + Edge Function
+├── supabase/                   # SQL migration + Edge Function + RLS test
 ├── assets/                     # Fonts, images (future)
 ├── prd.md                      # Product Requirements Document
 ├── design.md                   # Design specification
@@ -174,13 +180,23 @@ monseeva/
 - [x] Build APK release (signed)
 - [ ] Pengingat harian (notifikasi)
 
-### Phase 5 - Backend Sync (V1.3) 🚧 In progress
+### Phase 5 - Backend Sync (V1.3) ✅ Done
 - [x] Skema lokal v3 + ID deterministik untuk sync
 - [x] SQL Supabase + RLS + Edge Function hapus akun
 - [x] Login email/password + layar Akun
 - [x] Sync engine dua arah + test fake API
+- [x] Migrasi repair v4 untuk database lama
 - [ ] Buat project Supabase & uji dua perangkat
 - [ ] Privacy policy + Play Data Safety final
+
+### Phase 6 - Auth Flow (V1.4) 🚧 In progress
+- [x] Onboarding 3 halaman dengan tombol per halaman
+- [x] Login wajib: Google + email (supabase_auth_ui)
+- [x] StartupGate: onboarding → auth → home
+- [x] Nama panggilan di sapaan dashboard
+- [x] RLS test SQL (pgTAP)
+- [ ] Uji Google OAuth di device nyata
+- [ ] Uji sync dua perangkat
 
 ---
 

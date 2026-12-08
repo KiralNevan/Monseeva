@@ -10,11 +10,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+import 'core/backend/auth_service.dart';
 import 'core/providers.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode_provider.dart';
 import 'data/models.dart';
-import 'features/onboarding/onboarding_gate.dart';
+import 'features/startup/startup_gate.dart';
 
 // ---- Data dummy ----
 
@@ -158,6 +159,16 @@ void main() async {
         themeModeProvider.overrideWith((ref) => ThemeMode.light),
         bootstrapProvider.overrideWithValue(() async {}),
         onboardedProvider.overrideWith((ref) => Stream<bool>.value(true)),
+        backendAvailableProvider.overrideWithValue(true),
+        authStateProvider.overrideWith(
+          (ref) => Stream<AppUser?>.value(
+            const AppUser(
+              id: 'preview',
+              email: 'preview@monseeva.app',
+              name: 'Kiral',
+            ),
+          ),
+        ),
       ],
       child: const _WebPreviewApp(),
     ),
@@ -173,7 +184,7 @@ class _WebPreviewApp extends StatelessWidget {
       title: 'Monseeva (Preview)',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const OnboardingGate(),
+      home: const StartupGate(),
     );
   }
 }
