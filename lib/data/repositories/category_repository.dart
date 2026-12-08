@@ -20,28 +20,66 @@ class CategoryRepository {
     {'name': 'Laundry', 'icon': '👕', 'color': '#4CC9F0'},
     {'name': 'Kesehatan', 'icon': '💊', 'color': '#1DD1A1'},
     {'name': 'Lain-lain', 'icon': '⚪', 'color': '#9CA3AF'},
+    {
+      'name': 'Uang Saku',
+      'icon': '💰',
+      'color': '#3FB984',
+      'type': 'income',
+    },
   ];
 
   /// Isi kategori default kalau tabel masih kosong.
+  ///
+  /// Database lama (sebelum kategori pemasukan ada) hanya punya kategori
+  /// pengeluaran. Kalau tidak ada satu pun kategori income, tambahkan
+  /// "Uang Saku" supaya pemasukan bisa dicatat. Dicek termasuk kategori
+  /// arsip agar kategori yang sengaja diarsipkan tidak muncul lagi.
   Future<void> seedDefaultsIfEmpty() async {
     final int count = await categoriesCount();
-    if (count > 0) return;
+    if (count == 0) {
+      await _insertDefaults(_defaults);
+      return;
+    }
 
-    await db.batch((Batch batch) {
-      for (final Map<String, String> cat in _defaults) {
-        batch.insert(
-          db.categories,
-          CategoriesCompanion.insert(
-            id: _uuid.v4(),
-            name: cat['name']!,
-            icon: cat['icon']!,
-            color: cat['color']!,
-            type: const Value('expense'),
-            isDefault: const Value(true),
-          ),
-        );
+    final int incomeCount = await _countByType('income');
+    if (incomeCount > 0) return;
+
+    final Map<String, String> incomeDefault = _defaults.firstWhere(
+      (Map<String, String> cat) => cat['type'] == 'income',
+    );
+    await _insertDefault(incomeDefault);
+  }
+
+  Future<void> _insertDefaults(List<Map<String, String>> defaults) {
+    return db.batch((Batch batch) {
+      for (final Map<String, String> cat in defaults) {
+        batch.insert(db.categories, _companionFor(cat));
       }
     });
+  }
+
+  Future<void> _insertDefault(Map<String, String> cat) {
+    return db.into(db.categories).insert(_companionFor(cat));
+  }
+
+  CategoriesCompanion _companionFor(Map<String, String> cat) {
+    return CategoriesCompanion.insert(
+      id: _uuid.v4(),
+      name: cat['name']!,
+      icon: cat['icon']!,
+      color: cat['color']!,
+      type: Value(cat['type'] ?? 'expense'),
+      isDefault: const Value(true),
+    );
+  }
+
+  Future<int> _countByType(String type) async {
+    final Expression<int> expr = db.categories.id.count();
+    final query = db.selectOnly(db.categories)
+      ..addColumns([expr])
+      ..where(db.categories.type.equals(type));
+    final row = await query.getSingle();
+    return row.read(expr) ?? 0;
   }
 
   Future<int> categoriesCount() async {

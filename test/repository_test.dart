@@ -30,12 +30,36 @@ void main() {
 
   test('seed default categories hanya sekali', () async {
     await cats.seedDefaultsIfEmpty();
-    final int first = (await cats.all()).length;
+    final List<CategoryRow> firstRows = await cats.all();
     await cats.seedDefaultsIfEmpty();
-    final int second = (await cats.all()).length;
+    final List<CategoryRow> secondRows = await cats.all();
 
-    expect(first, 9);
-    expect(second, 9);
+    expect(firstRows.length, 10);
+    expect(secondRows.length, 10);
+    expect(
+      firstRows.where((c) => c.type == 'income').single.name,
+      'Uang Saku',
+    );
+  });
+
+  test('seed menambahkan kategori pemasukan untuk database lama', () async {
+    await cats.create(
+      name: 'Makan',
+      icon: '🍜',
+      color: '#F2B84B',
+    );
+
+    await cats.seedDefaultsIfEmpty();
+    final List<CategoryRow> rows = await cats.all();
+    expect(rows.length, 2);
+    expect(
+      rows.where((c) => c.type == 'income').single.name,
+      'Uang Saku',
+    );
+
+    // Dipanggil lagi tidak boleh menduplikasi kategori pemasukan.
+    await cats.seedDefaultsIfEmpty();
+    expect((await cats.all()).length, 2);
   });
 
   test('create & read transaksi', () async {
@@ -206,7 +230,8 @@ void main() {
   });
 
   test('goal: update mengubah nama & target', () async {
-    final String id = await goals.create(name: 'Liburan', targetAmount: 1000000);
+    final String id =
+        await goals.create(name: 'Liburan', targetAmount: 1000000);
 
     await goals.update(id, name: 'Liburan Bali', targetAmount: 2000000);
     final GoalRow row = (await goals.all()).single;
@@ -280,8 +305,8 @@ void main() {
   test('settings: watch mengirim perubahan', () async {
     await settings.set(SettingsRepository.keyThemeMode, 'light');
 
-    final Stream<String?> stream = settings
-        .watch(SettingsRepository.keyThemeMode);
+    final Stream<String?> stream =
+        settings.watch(SettingsRepository.keyThemeMode);
     expect(await stream.first, 'light');
 
     await settings.set(SettingsRepository.keyThemeMode, 'dark');
@@ -316,6 +341,6 @@ void main() {
     expect(await budgets.byMonth(2025, 1), isEmpty);
     expect(await goals.all(), isEmpty);
     // Kategori tidak ikut terhapus.
-    expect((await cats.all()).length, 9);
+    expect((await cats.all()).length, 10);
   });
 }
