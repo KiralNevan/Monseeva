@@ -46,7 +46,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         return;
       }
       final List<Category> cats =
-          ref.read(categoriesProvider).valueOrNull ?? <Category>[];
+          ref.read(allCategoriesProvider).valueOrNull ?? <Category>[];
       final Map<String, String> nameById = <String, String>{
         for (final Category c in cats) c.id: c.name,
       };
@@ -109,8 +109,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (ok != true) return;
 
       await ref.read(backupRepositoryProvider).importData(data);
+      final ThemeMode mode = await readStoredThemeMode(ref);
+      ref.read(themeModeProvider.notifier).state = mode;
       ref.invalidate(allTransactionsProvider);
       ref.invalidate(categoriesProvider);
+      ref.invalidate(allCategoriesProvider);
       ref.invalidate(allBudgetsProvider);
       ref.invalidate(allGoalsProvider);
       _snack('Data berhasil dipulihkan');

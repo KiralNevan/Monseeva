@@ -130,6 +130,7 @@ Task list ini mengatur semua pekerjaan development sesuai PRD dan spesifikasi de
 - [x] `allCategoriesProvider` agar kategori arsip tetap tampil di riwayat
 - [x] Test baru: backup, filter, dark mode, onboarding, settings
 - [x] `dart analyze` 0 error/0 warning/0 info
+- [x] Build AAB release (`app-release.aab`, targetSdk 36)
 
 ### Lanjutan (belum)
 - [ ] Ikon aplikasi & splash screen

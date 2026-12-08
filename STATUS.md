@@ -2,7 +2,7 @@
 
 Dokumen ini mencatat pembagian phase kerja dan status aktual (jujur, terverifikasi).
 
-Terakhir diverifikasi: `flutter test` **64/64 lulus**, `dart analyze` **0 error / 0 warning / 0 info**. Build AAB release dijalankan ulang setelah perubahan P0 (lihat catatan di Phase 6).
+Terakhir diverifikasi: `flutter test` **64/64 lulus**, `dart analyze` **0 error / 0 warning / 0 info**. Build AAB release **sukses** (53,8 MB, `versionName 1.2.0`, `versionCode 3`, `targetSdk 36`). Catatan: build di mesin ini memakai **debug signing** karena `key.properties`/keystore tidak ikut repo; untuk Play Store pasang upload key.
 
 ---
 
@@ -129,6 +129,9 @@ Fokus: menutup celah yang menghalangi aplikasi dijual, sebelum fitur iklan.
   `history_filter_test.dart`, `dark_mode_test.dart`, `onboarding_gate_test.dart`,
   `settings_screen_test.dart`.
 - **Verifikasi:** `flutter test` 64/64 lulus; `dart analyze` 0 error/0 warning/0 info.
+- **Build:** `flutter build appbundle --release` sukses →
+  `build/app/outputs/bundle/release/app-release.aab` (53,8 MB),
+  `versionName 1.2.0`, `versionCode 3`, `targetSdk 36`.
 - Versi naik ke **1.2.0+3**.
 
 **Sisa untuk siap jual (belum):** pengingat harian, ikon/splash, tanggal

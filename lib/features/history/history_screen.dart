@@ -78,11 +78,19 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     orElse: () => const <Category>[],
                   );
                   final List<DateTime> months = availableMonths(tx);
+                  final bool monthValid = _filterYear != null &&
+                      _filterMonth != null &&
+                      months.any(
+                        (DateTime m) =>
+                            m.year == _filterYear && m.month == _filterMonth,
+                      );
+                  final bool categoryValid = _filterCategoryId != null &&
+                      cats.any((Category c) => c.id == _filterCategoryId);
                   final List<Transaction> filtered = filterTransactions(
                     tx,
-                    year: _filterYear,
-                    month: _filterMonth,
-                    categoryId: _filterCategoryId,
+                    year: monthValid ? _filterYear : null,
+                    month: monthValid ? _filterMonth : null,
+                    categoryId: categoryValid ? _filterCategoryId : null,
                   );
 
                   return Column(
