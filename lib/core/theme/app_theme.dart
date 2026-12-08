@@ -5,18 +5,19 @@ import 'app_spacing.dart';
 
 /// Complete theme configuration for Monseeva app.
 class AppTheme {
-  const AppTheme._();  
+  const AppTheme._();
+
   /// Light theme with blue calm base and gradient accents.
   static ThemeData lightTheme = ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
-    
+
     // Colors
     primaryColor: AppColors.primary,
     scaffoldBackgroundColor: AppColors.background,
     cardColor: AppColors.surface,
     dividerColor: AppColors.borderLight,
-    
+
     // Typography (will be overridden by fonts from pubspec)
     textTheme: TextTheme(
       headlineLarge: AppTypography.pageTitle.copyWith(
@@ -35,7 +36,7 @@ class AppTheme {
         color: AppColors.surface,
       ),
     ),
-    
+
     // Elevated Button
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
@@ -52,7 +53,7 @@ class AppTheme {
         textStyle: AppTypography.button.copyWith(fontFamily: 'PlusJakartaSans'),
       ),
     ),
-    
+
     // Text Button
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
@@ -60,15 +61,15 @@ class AppTheme {
         textStyle: AppTypography.button.copyWith(fontFamily: 'PlusJakartaSans'),
       ),
     ),
-    
+
     // Floating Action Button
-    floatingActionButtonTheme: FloatingActionButtonThemeData(
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
       backgroundColor: AppColors.gradientStart,
       foregroundColor: Colors.white,
-      shape: const CircleBorder(),
+      shape: CircleBorder(),
       elevation: 8,
     ),
-    
+
     // AppBar
     appBarTheme: AppBarTheme(
       backgroundColor: AppColors.surface,
@@ -79,7 +80,7 @@ class AppTheme {
         fontFamily: 'PlusJakartaSans',
       ),
     ),
-    
+
     // Input Decoration
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
@@ -105,9 +106,9 @@ class AppTheme {
         vertical: AppSpacing.lg,
       ),
     ),
-    
+
     // Bottom Sheet
-    bottomSheetTheme: BottomSheetThemeData(
+    bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.only(
@@ -116,7 +117,7 @@ class AppTheme {
         ),
       ),
     ),
-    
+
     // Dialog
     dialogTheme: DialogThemeData(
       backgroundColor: AppColors.surface,
@@ -140,7 +141,6 @@ class AppTheme {
     scaffoldBackgroundColor: AppColors.darkBackground,
     cardColor: AppColors.darkSurface,
     dividerColor: AppColors.darkBorder,
-
     textTheme: TextTheme(
       headlineLarge: AppTypography.pageTitle.copyWith(
         color: AppColors.darkTextPrimary,
@@ -156,7 +156,6 @@ class AppTheme {
       ),
       labelLarge: AppTypography.button.copyWith(color: AppColors.surface),
     ),
-
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.primary,
@@ -172,14 +171,12 @@ class AppTheme {
         textStyle: AppTypography.button.copyWith(fontFamily: 'PlusJakartaSans'),
       ),
     ),
-
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: AppColors.primary,
         textStyle: AppTypography.button.copyWith(fontFamily: 'PlusJakartaSans'),
       ),
     ),
-
     appBarTheme: AppBarTheme(
       backgroundColor: AppColors.darkSurface,
       foregroundColor: AppColors.darkTextPrimary,
@@ -189,7 +186,6 @@ class AppTheme {
         fontFamily: 'PlusJakartaSans',
       ),
     ),
-
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: AppColors.darkSurface,
@@ -214,8 +210,7 @@ class AppTheme {
         vertical: AppSpacing.lg,
       ),
     ),
-
-    bottomSheetTheme: BottomSheetThemeData(
+    bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: AppColors.darkSurface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.only(
@@ -224,7 +219,6 @@ class AppTheme {
         ),
       ),
     ),
-
     dialogTheme: DialogThemeData(
       backgroundColor: AppColors.darkSurface,
       shape: RoundedRectangleBorder(

@@ -135,7 +135,7 @@ class _InputSheetState extends ConsumerState<_InputSheet> {
           return Container(
             decoration: BoxDecoration(
               color: context.appSurface,
-              borderRadius: BorderRadius.vertical(
+              borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(28),
               ),
             ),

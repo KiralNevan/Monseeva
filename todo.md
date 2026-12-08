@@ -5,7 +5,7 @@
 Task list ini mengatur semua pekerjaan development sesuai PRD dan spesifikasi desain. Prioritas adalah **MVP dulu** (fitur minimal), baru expand ke fitur lanjutan.
 
 > **Lihat `STATUS.md` untuk status terverifikasi (jujur).**
-> Kondisi saat ini: `flutter test` 40/40 lulus, `dart analyze` 0 error / 0 warning, APK release sukses.
+> Kondisi saat ini: `flutter test` 64/64 lulus, `dart analyze` 0 error/0 warning/0 info.
 
 ---
 
@@ -18,6 +18,7 @@ Task list ini mengatur semua pekerjaan development sesuai PRD dan spesifikasi de
 | Phase 3 | Layar Flutter + data layer + tests | ✅ Selesai |
 | Phase 4 | Build Android (APK release + signing) | ✅ Selesai |
 | Phase 5 | Fitur lanjutan (budget, insight, goals, settings, CSV) | ✅ Selesai |
+| Phase 6 | P0 kesiapan jual (onboarding, income, backup, dark mode, filter) | ✅ Selesai |
 
 ---
 
@@ -116,6 +117,27 @@ Task list ini mengatur semua pekerjaan development sesuai PRD dan spesifikasi de
 ### Cloud Sync (arsitektur sudah siap)
 - [ ] Endpoint + auth
 - [ ] Sinkronisasi pakai `syncStatus`/`updatedAt`/`deletedAt`
+
+---
+
+## ✅ Phase 6: P0 Kesiapan Jual (SELESAI)
+
+- [x] Onboarding persisten (hanya muncul sekali)
+- [x] Kategori pemasukan `Uang Saku` + fallback database lama
+- [x] Backup/restore JSON penuh + share CSV
+- [x] Dark mode konsisten di semua layar & bottom sheet
+- [x] Filter riwayat bulan/kategori + pull-to-refresh
+- [x] `allCategoriesProvider` agar kategori arsip tetap tampil di riwayat
+- [x] Test baru: backup, filter, dark mode, onboarding, settings
+- [x] `dart analyze` 0 error/0 warning/0 info
+
+### Lanjutan (belum)
+- [ ] Ikon aplikasi & splash screen
+- [ ] Tanggal transaksi bisa diubah saat input
+- [ ] UI kelola kategori custom (tambah/ubah/arsip)
+- [ ] Pengingat harian (notifikasi)
+- [ ] AdMob banner + premium bebas iklan
+- [ ] Kebijakan privasi, data safety, Play listing
 
 ---
 

@@ -105,8 +105,12 @@ class DonutBreakdown extends StatelessWidget {
                 Expanded(
                   child: Column(
                     children: data
-                        .map((DonutSlice s) =>
-                            _LegendItem(slice: s, total: total))
+                        .map(
+                          (DonutSlice s) => _LegendItem(
+                            slice: s,
+                            total: total,
+                          ),
+                        )
                         .toList(),
                   ),
                 ),

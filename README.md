@@ -18,10 +18,11 @@ Aplikasi pencatat keuangan sederhana untuk mahasiswa yang baru belajar mengelola
 - ✅ **Insight otomatis** dalam bahasa Indonesia (pola belanja & peringatan)
 - ✅ **Budget per kategori** dengan progress bar warna dinamis
 - ✅ **Target menabung (Goals)** dengan progres
-- ✅ Kategori default anak kos (makan, transport, kos, dll)
+- ✅ Kategori default anak kos + kategori pemasukan **Uang Saku**
 - ✅ Riwayat transaksi terfilter per bulan & kategori
 - ✅ **Dark mode** + layar Pengaturan
-- ✅ **Export CSV** transaksi
+- ✅ **Backup/restore data penuh (JSON)** + ekspor CSV yang bisa dibagikan
+- ✅ Onboarding hanya muncul sekali
 - ✅ Offline-first (semua data tersimpan lokal di HP)
 - ✅ Tidak perlu login/account
 - ✅ Bahasa Indonesia friendly
@@ -51,7 +52,7 @@ Aplikasi pencatat keuangan sederhana untuk mahasiswa yang baru belajar mengelola
 
 ```bash
 # Clone repository (jika sudah ada)
-cd C:\Users\Kiral\Monseeva
+cd Monseeva
 
 # Install dependencies
 flutter pub get
@@ -150,6 +151,7 @@ monseeva/
 - [x] Smart insights (kalimat bahasa Indonesia)
 - [x] Target menabung (goals)
 - [x] Export CSV backup
+- [x] Backup/restore data penuh (JSON)
 - [x] Layar Pengaturan + dark mode
 - [x] Build APK release (signed)
 - [ ] Pengingat harian (notifikasi)

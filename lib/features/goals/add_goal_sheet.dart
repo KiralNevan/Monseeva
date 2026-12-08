@@ -154,7 +154,9 @@ class _AddGoalSheetState extends ConsumerState<_AddGoalSheet> {
       child: Container(
         decoration: BoxDecoration(
           color: context.appSurface,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(28),
+          ),
         ),
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.lg,

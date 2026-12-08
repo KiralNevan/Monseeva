@@ -2,7 +2,7 @@
 
 Dokumen ini mencatat pembagian phase kerja dan status aktual (jujur, terverifikasi).
 
-Terakhir diverifikasi: `flutter test` **40/40 lulus**, `dart analyze` **0 error / 0 warning** (14 info kosmetik `prefer_const_constructors`). APK release **berhasil dibuild & ditandatangani** (`id.monseeva.app`, v1.1.0+2).
+Terakhir diverifikasi: `flutter test` **64/64 lulus**, `dart analyze` **0 error / 0 warning / 0 info**. Build AAB release dijalankan ulang setelah perubahan P0 (lihat catatan di Phase 6).
 
 ---
 
@@ -106,6 +106,34 @@ flutter build apk --release
 ### Masih NANTI
 - Notifikasi pengingat harian (dependency titip sudah dihapus; tambah lagi bila perlu)
 - Cloud sync (struktur data sudah siap: `syncStatus`, `updatedAt`, `deletedAt`)
+
+---
+
+## Phase 6 — P0 Kesiapan Jual (SELESAI)
+
+Fokus: menutup celah yang menghalangi aplikasi dijual, sebelum fitur iklan.
+
+- **Onboarding persisten** — `onboarding_gate.dart` + key `onboarded`; onboarding
+  hanya muncul sekali, restore backup juga tidak mengulang onboarding.
+- **Kategori pemasukan** — default `Uang Saku 💰` (income); database lama yang
+  belum punya kategori income otomatis mendapatkannya saat bootstrap.
+- **Backup/restore JSON** — `backup_repository.dart` (validasi format & versi,
+  ganti data dalam satu transaksi) + `backup_file_service.dart` (share sheet /
+  file picker). Ekspor CSV kini dibagikan lewat share sheet, bukan folder privat.
+- **Dark mode konsisten** — `theme_context.dart`; seluruh layar, bottom sheet,
+  kartu, filter, dan keypad memakai token terang/gelap.
+- **Filter riwayat** — bulan + kategori, state kosong dengan reset,
+  pull-to-refresh, dan `allCategoriesProvider` agar nama kategori lama tetap
+  tampil walau diarsipkan.
+- **Test baru** — `backup_repository_test.dart`, `transaction_filter_test.dart`,
+  `history_filter_test.dart`, `dark_mode_test.dart`, `onboarding_gate_test.dart`,
+  `settings_screen_test.dart`.
+- **Verifikasi:** `flutter test` 64/64 lulus; `dart analyze` 0 error/0 warning/0 info.
+- Versi naik ke **1.2.0+3**.
+
+**Sisa untuk siap jual (belum):** pengingat harian, ikon/splash, tanggal
+transaksi bisa diubah, UI kelola kategori custom, AdMob + premium bebas iklan,
+kebijakan privasi, dan Play listing.
 
 ---
 
