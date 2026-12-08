@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/database/app_database.dart';
 import '../data/models.dart';
+import '../data/repositories/backup_repository.dart';
 import '../data/repositories/budget_repository.dart';
 import '../data/repositories/category_repository.dart';
 import '../data/repositories/goal_repository.dart';
@@ -41,6 +42,12 @@ final Provider<GoalRepository> goalRepositoryProvider =
 final Provider<SettingsRepository> settingsRepositoryProvider =
     Provider<SettingsRepository>((ref) {
   return SettingsRepository(ref.watch(databaseProvider));
+});
+
+/// Repository backup/restore seluruh data.
+final Provider<BackupRepository> backupRepositoryProvider =
+    Provider<BackupRepository>((ref) {
+  return BackupRepository(ref.watch(databaseProvider));
 });
 
 /// Apakah user sudah pernah menyelesaikan onboarding.

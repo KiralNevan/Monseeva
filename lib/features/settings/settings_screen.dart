@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -8,6 +9,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/theme/theme_mode_provider.dart';
+import '../../core/utils/backup_file_service.dart';
 import '../../core/utils/csv_exporter.dart';
 import '../../data/models.dart';
 import '../../data/repositories/settings_repository.dart';
@@ -21,7 +23,11 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  bool _exporting = false;
+  bool _exportingCsv = false;
+  bool _exportingBackup = false;
+  bool _restoringBackup = false;
+
+  bool get _busy => _exportingCsv || _exportingBackup || _restoringBackup;
 
   Future<void> _setThemeMode(ThemeMode mode) async {
     ref.read(themeModeProvider.notifier).state = mode;
@@ -31,7 +37,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _exportCsv() async {
-    setState(() => _exporting = true);
+    setState(() => _exportingCsv = true);
     try {
       final List<Transaction> tx =
           ref.read(allTransactionsProvider).valueOrNull ?? <Transaction>[];
@@ -39,20 +45,112 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         _snack('Belum ada transaksi untuk diekspor');
         return;
       }
-      final List<Category> cats = ref.read(categoriesProvider).valueOrNull ??
-          <Category>[];
+      final List<Category> cats =
+          ref.read(categoriesProvider).valueOrNull ?? <Category>[];
       final Map<String, String> nameById = <String, String>{
         for (final Category c in cats) c.id: c.name,
       };
 
       final String csv = CsvExporter.build(tx, nameById);
-      final File file = await CsvExporter.save(csv);
-      _snack('CSV tersimpan: ${file.path}');
+      final File file = await CsvExporter.saveToTemp(
+        csv,
+        filename: 'monseeva_transaksi_${_timestamp()}.csv',
+      );
+      await BackupFileService.shareFile(
+        file,
+        subject: 'Monseeva — Ekspor CSV',
+        text: 'Ekspor transaksi Monseeva',
+      );
+      _snack('CSV siap dibagikan');
     } catch (e) {
       _snack('Gagal mengekspor: $e');
     } finally {
-      if (mounted) setState(() => _exporting = false);
+      if (mounted) setState(() => _exportingCsv = false);
     }
+  }
+
+  Future<void> _exportBackup() async {
+    setState(() => _exportingBackup = true);
+    try {
+      final Map<String, dynamic> data =
+          await ref.read(backupRepositoryProvider).exportData();
+      final String json = const JsonEncoder.withIndent('  ').convert(data);
+      final File file = await BackupFileService.writeTemp(
+        json,
+        'monseeva_backup_${_timestamp()}.json',
+      );
+      await BackupFileService.shareFile(
+        file,
+        subject: 'Monseeva — Backup data',
+        text: 'File backup data Monseeva',
+      );
+      _snack('Backup siap dibagikan');
+    } catch (e) {
+      _snack('Gagal membuat backup: $e');
+    } finally {
+      if (mounted) setState(() => _exportingBackup = false);
+    }
+  }
+
+  Future<void> _restoreBackup() async {
+    setState(() => _restoringBackup = true);
+    try {
+      final String? text = await BackupFileService.pickJsonText();
+      if (text == null) return;
+
+      final Object? decoded = jsonDecode(text);
+      if (decoded is! Map) {
+        throw const FormatException('Isi file bukan backup yang valid');
+      }
+      final Map<String, dynamic> data = Map<String, dynamic>.from(decoded);
+
+      if (!mounted) return;
+      final bool? ok = await _confirmRestore();
+      if (ok != true) return;
+
+      await ref.read(backupRepositoryProvider).importData(data);
+      ref.invalidate(allTransactionsProvider);
+      ref.invalidate(categoriesProvider);
+      ref.invalidate(allBudgetsProvider);
+      ref.invalidate(allGoalsProvider);
+      _snack('Data berhasil dipulihkan');
+    } on FormatException catch (e) {
+      _snack(e.message);
+    } catch (e) {
+      _snack('Gagal memulihkan: $e');
+    } finally {
+      if (mounted) setState(() => _restoringBackup = false);
+    }
+  }
+
+  Future<bool?> _confirmRestore() {
+    return showDialog<bool>(
+      context: context,
+      builder: (BuildContext ctx) => AlertDialog(
+        title: const Text('Pulihkan data?'),
+        content: const Text(
+          'Semua transaksi, budget, target, dan kategori saat ini akan '
+          'diganti dengan isi file backup. Tindakan ini tidak bisa dibatalkan.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Pulihkan'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _timestamp() {
+    final DateTime n = DateTime.now();
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${n.year}${two(n.month)}${two(n.day)}_'
+        '${two(n.hour)}${two(n.minute)}';
   }
 
   Future<void> _confirmClearData() async {
@@ -164,7 +262,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             surface,
             children: [
               ListTile(
-                leading: _exporting
+                leading: _exportingCsv
                     ? const SizedBox(
                         width: 22,
                         height: 22,
@@ -176,10 +274,48 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   style: TextStyle(color: textPrimary),
                 ),
                 subtitle: Text(
-                  'Simpan semua transaksi sebagai berkas .csv',
+                  'Bagikan transaksi sebagai berkas .csv',
                   style: TextStyle(color: textSecondary),
                 ),
-                onTap: _exporting ? null : _exportCsv,
+                onTap: _busy ? null : _exportCsv,
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: _exportingBackup
+                    ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.backup_outlined),
+                title: Text(
+                  'Backup data',
+                  style: TextStyle(color: textPrimary),
+                ),
+                subtitle: Text(
+                  'Simpan transaksi, budget, target, dan pengaturan',
+                  style: TextStyle(color: textSecondary),
+                ),
+                onTap: _busy ? null : _exportBackup,
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: _restoringBackup
+                    ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.restore_outlined),
+                title: Text(
+                  'Pulihkan data',
+                  style: TextStyle(color: textPrimary),
+                ),
+                subtitle: Text(
+                  'Ganti data saat ini dengan isi file backup',
+                  style: TextStyle(color: textSecondary),
+                ),
+                onTap: _busy ? null : _restoreBackup,
               ),
               const Divider(height: 1),
               ListTile(
@@ -195,7 +331,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   'Menghapus transaksi, budget, dan target',
                   style: TextStyle(color: textSecondary),
                 ),
-                onTap: _confirmClearData,
+                onTap: _busy ? null : _confirmClearData,
               ),
             ],
           ),
@@ -254,7 +390,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget _card(Color color, {required List<Widget> children}) {
     return Container(
       decoration: BoxDecoration(
-        color: color,
         borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
         boxShadow: const [
           BoxShadow(
@@ -264,7 +399,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         ],
       ),
-      child: Column(children: children),
+      child: Material(
+        color: color,
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+        clipBehavior: Clip.antiAlias,
+        child: Column(children: children),
+      ),
     );
   }
 }
