@@ -1,9 +1,22 @@
 # Backend & Sinkronisasi — Desain v1
 
-> Status: **disetujui untuk diimplementasikan** (branch `feat/v1.3-backend-sync`).
+> Status: **fondasi diimplementasikan** (branch `feat/v1.3-backend-sync`).
 > Backend: **Supabase** (Postgres + Auth + Row Level Security).
 > Prinsip: **offline-first**. Login dan sinkronisasi bersifat opsional; aplikasi
 > tetap bisa dipakai penuh tanpa akun.
+
+## Status implementasi
+
+- [x] Fase A — skema lokal v3, ID deterministik, soft delete budget, migrasi
+- [x] Fase B — SQL Supabase, RLS, Edge Function hapus akun
+- [x] Fase C — konfigurasi, AuthService, layar Akun & Sinkronisasi
+- [x] Fase D — SyncApi + SyncService + 6 test fake API
+- [x] Fase E — wiring UI akun, sync manual, sync saat login & app dibuka
+- [ ] Fase F — buat project Supabase nyata, jalankan migration, deploy
+      function, uji dua perangkat, finalisasi privacy/Data Safety
+
+**Verifikasi:** `flutter test` 77/77 lulus, `dart analyze` 0 issue.
+**Versi:** 1.3.0+4.
 
 ---
 

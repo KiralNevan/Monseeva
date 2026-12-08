@@ -5,7 +5,7 @@
 Task list ini mengatur semua pekerjaan development sesuai PRD dan spesifikasi desain. Prioritas adalah **MVP dulu** (fitur minimal), baru expand ke fitur lanjutan.
 
 > **Lihat `STATUS.md` untuk status terverifikasi (jujur).**
-> Kondisi saat ini: `flutter test` 64/64 lulus, `dart analyze` 0 error/0 warning/0 info.
+> Kondisi saat ini: `flutter test` 77/77 lulus, `dart analyze` 0 error/0 warning/0 info.
 
 ---
 
@@ -19,6 +19,7 @@ Task list ini mengatur semua pekerjaan development sesuai PRD dan spesifikasi de
 | Phase 4 | Build Android (APK release + signing) | ✅ Selesai |
 | Phase 5 | Fitur lanjutan (budget, insight, goals, settings, CSV) | ✅ Selesai |
 | Phase 6 | P0 kesiapan jual (onboarding, income, backup, dark mode, filter) | ✅ Selesai |
+| Phase 7 | Backend sync Supabase (auth + sync + RLS) | 🚧 Fondasi selesai |
 
 ---
 
@@ -139,6 +140,22 @@ Task list ini mengatur semua pekerjaan development sesuai PRD dan spesifikasi de
 - [ ] Pengingat harian (notifikasi)
 - [ ] AdMob banner + premium bebas iklan
 - [ ] Kebijakan privasi, data safety, Play listing
+
+---
+
+## 🚧 Phase 7: Backend Sync Supabase
+
+- [x] Skema lokal v3 (`updatedAt`, `deletedAt`, `syncStatus`)
+- [x] ID deterministik kategori default & budget
+- [x] Migrasi v1→v3 + soft delete budget
+- [x] SQL Supabase + RLS + Edge Function hapus akun
+- [x] Auth email/password + layar Akun & Sinkronisasi
+- [x] Sync engine dua arah + test fake API (6 skenario)
+- [x] Draft `PRIVACY.md` + panduan `supabase/README.md`
+- [ ] Buat project Supabase nyata + jalankan migration
+- [ ] Deploy Edge Function `delete-account`
+- [ ] Uji sync dua perangkat dengan `--dart-define`
+- [ ] Finalisasi Play Data Safety & halaman hapus akun
 
 ---
 

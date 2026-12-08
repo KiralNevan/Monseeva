@@ -376,7 +376,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   style: TextStyle(color: textPrimary),
                 ),
                 subtitle: Text(
-                  'Versi 1.2.0 • Catatan keuangan mahasiswa',
+                  'Versi 1.3.0 • Catatan keuangan mahasiswa',
                   style: TextStyle(color: textSecondary),
                 ),
               ),

@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Diperlukan untuk sync Supabase (opsional; app tetap jalan offline). -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="Monseeva"
         android:name="${applicationName}"

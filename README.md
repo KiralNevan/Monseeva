@@ -23,8 +23,9 @@ Aplikasi pencatat keuangan sederhana untuk mahasiswa yang baru belajar mengelola
 - ✅ **Dark mode** + layar Pengaturan
 - ✅ **Backup/restore data penuh (JSON)** + ekspor CSV yang bisa dibagikan
 - ✅ Onboarding hanya muncul sekali
-- ✅ Offline-first (semua data tersimpan lokal di HP)
-- ✅ Tidak perlu login/account
+- ✅ **Sync opsional antar perangkat** (Supabase, email/password)
+- ✅ Offline-first (data tetap lokal; sync hanya jika login)
+- ✅ Login tidak wajib — aplikasi tetap jalan tanpa akun
 - ✅ Bahasa Indonesia friendly
 
 ---
@@ -61,6 +62,20 @@ flutter pub get
 flutter run
 ```
 
+### Sync opsional (Supabase)
+
+Tanpa konfigurasi ini aplikasi tetap berjalan penuh secara lokal. Untuk
+mengaktifkan akun & sync, ikuti [`supabase/README.md`](./supabase/README.md),
+lalu jalankan:
+
+```bash
+flutter run \
+  --dart-define=SUPABASE_URL=https://xxxx.supabase.co \
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=xxxx
+```
+
+Detail arsitektur ada di [`BACKEND-SYNC.md`](./BACKEND-SYNC.md).
+
 ### Build APK (Android)
 
 Build release butuh keystore. Buat `android/key.properties` (tidak di-commit):
@@ -93,6 +108,7 @@ Package: `id.monseeva.app` · label: **Monseeva**
 monseeva/
 ├── lib/
 │   ├── core/
+│   │   ├── backend/            # Supabase auth + sync engine
 │   │   ├── theme/              # App colors, typography, spacing
 │   │   ├── widgets/            # Reusable UI components
 │   │   ├── utils/              # Formatters & helpers
@@ -103,6 +119,7 @@ monseeva/
 │   │   │   └── schema/         # Table definitions
 │   │   └── repositories/       # Data access layer
 │   └── main.dart               # Entry point
+├── supabase/                   # SQL migration + Edge Function
 ├── assets/                     # Fonts, images (future)
 ├── prd.md                      # Product Requirements Document
 ├── design.md                   # Design specification
@@ -118,6 +135,7 @@ monseeva/
 | Framework | Flutter 3.44+ |
 | State Management | Riverpod 2.6 |
 | Database | Drift (SQLite) |
+| Sync (opsional) | Supabase (Postgres + Auth) |
 | Charts | fl_chart |
 | Localization | intl (id_ID) |
 
@@ -156,6 +174,14 @@ monseeva/
 - [x] Build APK release (signed)
 - [ ] Pengingat harian (notifikasi)
 
+### Phase 5 - Backend Sync (V1.3) 🚧 In progress
+- [x] Skema lokal v3 + ID deterministik untuk sync
+- [x] SQL Supabase + RLS + Edge Function hapus akun
+- [x] Login email/password + layar Akun
+- [x] Sync engine dua arah + test fake API
+- [ ] Buat project Supabase & uji dua perangkat
+- [ ] Privacy policy + Play Data Safety final
+
 ---
 
 ## 🎨 Design System
@@ -179,6 +205,9 @@ See [`design.md`](./design.md) untuk spesifikasi lengkap.
 | [`prd.md`](./prd.md) | Product Requirements Document - fitur & user stories |
 | [`design.md`](./design.md) | Design specification - warna, tipografi, komponen |
 | [`todo.md`](./todo.md) | Development task list - progress tracking |
+| [`BACKEND-SYNC.md`](./BACKEND-SYNC.md) | Desain sync Supabase, RLS, dan fase implementasi |
+| [`PRIVACY.md`](./PRIVACY.md) | Draft kebijakan privasi (isi kontak sebelum publish) |
+| [`RENCANA-KOMERSIAL.md`](./RENCANA-KOMERSIAL.md) | Rencana komersialisasi (iklan + premium no-ads) |
 
 ---
 

@@ -74,7 +74,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       icon: Icons.shield_outlined,
                       title: 'Data Aman di HP',
                       subtitle:
-                          'Tanpa login, tanpa internet.\nSemua tersimpan di perangkatmu',
+                          'Tanpa login wajib.\nLogin hanya jika mau sync antar perangkat',
                     ),
                   ],
                 ),
