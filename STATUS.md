@@ -2,7 +2,7 @@
 
 Dokumen ini mencatat pembagian phase kerja dan status aktual (jujur, terverifikasi).
 
-Terakhir diverifikasi: `flutter test` **77/77 lulus**, `dart analyze` **0 error / 0 warning / 0 info**. Build AAB release **sukses** (56,7 MB, `versionName 1.3.0`, `versionCode 4`, `targetSdk 36`, izin INTERNET ada). Catatan: build di mesin ini memakai **debug signing** karena `key.properties`/keystore tidak ikut repo; untuk Play Store pasang upload key.
+Terakhir diverifikasi: `flutter test` **78/78 lulus**, `dart analyze` **0 error / 0 warning / 0 info**. Build AAB release **sukses** (56,7 MB, `versionName 1.3.0`, `versionCode 4`, `targetSdk 36`, izin INTERNET ada). Skema lokal **v4** (termasuk repair migration untuk database v3 dari build lain). Catatan: build di mesin ini memakai **debug signing** karena `key.properties`/keystore tidak ikut repo; untuk Play Store pasang upload key.
 
 ---
 
@@ -142,8 +142,10 @@ kebijakan privasi, dan Play listing.
 
 ## Phase 7 — Backend Sync Supabase (FONDASI SELESAI, UJI E2E BELUM)
 
-- **Skema lokal v3** — kolom `updatedAt`/`deletedAt`/`syncStatus` untuk
-  kategori & budget; budget hapus menjadi soft delete; migrasi v1→v3.
+- **Skema lokal v4** — kolom `updatedAt`/`deletedAt`/`syncStatus` untuk
+  kategori & budget; budget hapus menjadi soft delete; migrasi v1→v4 termasuk
+  repair idempoten untuk database v3 dari build lain yang belum punya kolom
+  sync (diverifikasi pada salinan database asli).
 - **ID deterministik** — kategori default & budget memakai UUIDv5 agar dua
   perangkat tidak membuat duplikat; data lama dinormalisasi saat bootstrap.
 - **Supabase** — `supabase/migrations/20261208000000_init.sql` (tabel + RLS +
@@ -155,7 +157,7 @@ kebijakan privasi, dan Play listing.
 - **Test** — `sync_service_test.dart` (6 skenario), `account_screen_test.dart`,
   migrasi v1→v3, ID deterministik, soft delete budget.
 - **Privasi** — draft `PRIVACY.md`; perlu diisi kontak dan di-host.
-- **Verifikasi:** `flutter test` 77/77 lulus; `dart analyze` 0 issue.
+- **Verifikasi:** `flutter test` 78/78 lulus; `dart analyze` 0 issue.
 - **Build:** `flutter build appbundle --release` sukses →
   `build/app/outputs/bundle/release/app-release.aab` (56,7 MB),
   `versionName 1.3.0`, `versionCode 4`, `targetSdk 36`.

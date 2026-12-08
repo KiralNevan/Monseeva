@@ -134,7 +134,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -154,8 +154,39 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(budgets, budgets.deletedAt);
             await m.addColumn(budgets, budgets.syncStatus);
           }
+          // v3 -> v4: repair untuk database v3 dari build lain yang belum
+          // punya kolom sync. Idempoten: kolom yang sudah ada dilewati.
+          if (from < 4) {
+            await _ensureColumn('categories', 'updated_at', 'INTEGER');
+            await _ensureColumn('categories', 'deleted_at', 'INTEGER');
+            await _ensureColumn(
+              'categories',
+              'sync_status',
+              "TEXT NOT NULL DEFAULT 'local'",
+            );
+            await _ensureColumn('budgets', 'deleted_at', 'INTEGER');
+            await _ensureColumn(
+              'budgets',
+              'sync_status',
+              "TEXT NOT NULL DEFAULT 'local'",
+            );
+          }
         },
       );
+
+  Future<void> _ensureColumn(
+    String table,
+    String column,
+    String definition,
+  ) async {
+    final List<QueryRow> columns =
+        await customSelect('PRAGMA table_info($table)').get();
+    final bool exists = columns.any(
+      (QueryRow row) => row.read<String>('name') == column,
+    );
+    if (exists) return;
+    await customStatement('ALTER TABLE $table ADD COLUMN $column $definition');
+  }
 }
 
 LazyDatabase _openConnection() {

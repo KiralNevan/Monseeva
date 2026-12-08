@@ -5,7 +5,7 @@
 Task list ini mengatur semua pekerjaan development sesuai PRD dan spesifikasi desain. Prioritas adalah **MVP dulu** (fitur minimal), baru expand ke fitur lanjutan.
 
 > **Lihat `STATUS.md` untuk status terverifikasi (jujur).**
-> Kondisi saat ini: `flutter test` 77/77 lulus, `dart analyze` 0 error/0 warning/0 info.
+> Kondisi saat ini: `flutter test` 78/78 lulus, `dart analyze` 0 error/0 warning/0 info.
 
 ---
 
@@ -145,9 +145,9 @@ Task list ini mengatur semua pekerjaan development sesuai PRD dan spesifikasi de
 
 ## 🚧 Phase 7: Backend Sync Supabase
 
-- [x] Skema lokal v3 (`updatedAt`, `deletedAt`, `syncStatus`)
+- [x] Skema lokal v4 (`updatedAt`, `deletedAt`, `syncStatus`)
 - [x] ID deterministik kategori default & budget
-- [x] Migrasi v1→v3 + soft delete budget
+- [x] Migrasi v1→v4 + soft delete budget + repair database v3
 - [x] SQL Supabase + RLS + Edge Function hapus akun
 - [x] Auth email/password + layar Akun & Sinkronisasi
 - [x] Sync engine dua arah + test fake API (6 skenario)

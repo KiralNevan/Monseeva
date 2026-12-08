@@ -7,7 +7,7 @@
 
 ## Status implementasi
 
-- [x] Fase A — skema lokal v3, ID deterministik, soft delete budget, migrasi
+- [x] Fase A — skema lokal v4, ID deterministik, soft delete budget, migrasi + repair v3
 - [x] Fase B — SQL Supabase, RLS, Edge Function hapus akun
 - [x] Fase C — konfigurasi, AuthService, layar Akun & Sinkronisasi
 - [x] Fase D — SyncApi + SyncService + 6 test fake API
@@ -15,7 +15,7 @@
 - [ ] Fase F — buat project Supabase nyata, jalankan migration, deploy
       function, uji dua perangkat, finalisasi privacy/Data Safety
 
-**Verifikasi:** `flutter test` 77/77 lulus, `dart analyze` 0 issue.
+**Verifikasi:** `flutter test` 78/78 lulus, `dart analyze` 0 issue.
 **Versi:** 1.3.0+4.
 
 ---
