@@ -16,8 +16,9 @@ supabase start
 supabase test db
 ```
 
-Test memakai helper `tests.create_supabase_user` dan
-`tests.authenticate_as` yang tersedia di Supabase local development.
+Test memakai helper lokal yang didefinisikan sendiri di dalam
+`rls_test.sql` (`tests.create_supabase_user` dan `tests.authenticate_as`),
+jadi tidak bergantung pada helper eksternal.
 
 ## Cakupan
 

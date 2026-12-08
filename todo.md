@@ -169,9 +169,9 @@ Task list ini mengatur semua pekerjaan development sesuai PRD dan spesifikasi de
 - [x] Sync otomatis saat login + mismatch screen
 - [x] Deep link Android `id.monseeva.app://login-callback`
 - [x] RLS test SQL (`supabase/tests/rls_test.sql`)
+- [x] Jalankan `supabase test db` → 7/7 PASS (lokal)
 - [ ] Setup Google OAuth di Google Cloud + Supabase
 - [ ] Uji login Google di Android nyata
-- [ ] Jalankan `supabase test db` (butuh Docker)
 - [ ] Finalisasi email confirmation & privacy policy
 
 ---

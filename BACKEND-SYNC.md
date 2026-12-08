@@ -17,7 +17,8 @@
 - [ ] Fase H — buat project Supabase nyata, deploy function, uji dua
       perangkat + Google OAuth di Android, finalisasi privacy/Data Safety
 
-**Verifikasi:** `flutter test` 81/81 lulus, `dart analyze` 0 issue.
+**Verifikasi:** `flutter test` 81/81 lulus, `dart analyze` 0 issue,
+**RLS test lokal 7/7 PASS** (`supabase test db`).
 **Versi:** 1.4.0+5.
 
 ---

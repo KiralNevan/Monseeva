@@ -4,10 +4,59 @@
 --   supabase start
 --   supabase test db
 --
--- Helper `tests.create_supabase_user` / `tests.authenticate_as` disediakan
--- oleh Supabase local development.
+-- File ini membuat helper `tests.create_supabase_user` dan
+-- `tests.authenticate_as` sendiri supaya tidak bergantung pada helper CLI.
 
 begin;
+
+create schema if not exists tests;
+
+create or replace function tests.create_supabase_user(identifier text)
+returns uuid
+language plpgsql
+security definer
+as $$
+declare
+  uid uuid := gen_random_uuid();
+begin
+  insert into auth.users (
+    id, email, aud, role, email_confirmed_at, created_at, updated_at
+  ) values (
+    uid,
+    identifier || '@example.com',
+    'authenticated',
+    'authenticated',
+    now(),
+    now(),
+    now()
+  );
+  return uid;
+end;
+$$;
+
+create or replace function tests.authenticate_as(identifier text)
+returns void
+language plpgsql
+security definer
+as $$
+declare
+  uid uuid;
+begin
+  select id into uid
+  from auth.users
+  where email = identifier || '@example.com';
+
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object(
+      'sub', uid,
+      'role', 'authenticated',
+      'aud', 'authenticated'
+    )::text,
+    true
+  );
+end;
+$$;
 
 select plan(7);
 
@@ -16,6 +65,7 @@ select tests.create_supabase_user('monseeva_user_b');
 
 -- User A bisa membuat & membaca datanya sendiri.
 select tests.authenticate_as('monseeva_user_a');
+set local role authenticated;
 
 insert into public.categories (id, name, icon, color, type)
 values (
@@ -39,7 +89,9 @@ select results_eq(
 );
 
 -- User B tidak boleh melihat, mengubah, atau menghapus data User A.
+reset role;
 select tests.authenticate_as('monseeva_user_b');
+set local role authenticated;
 
 select results_eq(
   'select count(*)::int from public.categories',
@@ -65,7 +117,9 @@ select results_eq(
 );
 
 -- User A tetap bisa mengubah datanya sendiri.
+reset role;
 select tests.authenticate_as('monseeva_user_a');
+set local role authenticated;
 
 select results_eq(
   $$ update public.categories
@@ -82,6 +136,7 @@ select results_eq(
   'Data User A masih ada setelah percobaan User B'
 );
 
+reset role;
 select * from finish();
 
 rollback;

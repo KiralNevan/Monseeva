@@ -183,7 +183,8 @@ Versi naik ke **1.3.0+4**.
   layar reset data lokal.
 - **Deep link Android** — `id.monseeva.app://login-callback`.
 - **RLS test** — `supabase/tests/rls_test.sql` (pgTAP) untuk memastikan user
-  tidak bisa melihat/mengubah data user lain.
+  tidak bisa melihat/mengubah data user lain. **Lokal: 7/7 PASS** lewat
+  `supabase test db`.
 - **Test:** `startup_gate_test.dart`, `onboarding_screen_test.dart`; total
   **81/81 lulus**, `dart analyze` 0 issue.
 - **Versi:** 1.4.0+5.
