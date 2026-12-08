@@ -4,11 +4,11 @@ class AppConstants {
 
   // Database
   static const String dbName = 'monseeva.db';
-  static const int dbVersion = 1;
+  static const int dbVersion = 3;
 
   // App Metadata
   static const String appName = 'Monseeva';
-  static const String appVersion = '1.2.0';
+  static const String appVersion = '1.3.0';
 
   // Storage Keys (SharedPreferences-like)
   static const String keyOnboardingDone = 'onboarding_done';

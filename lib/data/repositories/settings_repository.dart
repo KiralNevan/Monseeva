@@ -11,6 +11,8 @@ class SettingsRepository {
   /// Kunci pengaturan yang dipakai aplikasi.
   static const String keyThemeMode = 'theme_mode';
   static const String keyOnboarded = 'onboarded';
+  static const String keySyncUserId = 'sync_user_id';
+  static const String keyLastSyncAt = 'last_sync_at';
 
   /// Ambil nilai (null kalau belum pernah diset).
   Future<String?> get(String key) async {
@@ -60,6 +62,20 @@ class SettingsRepository {
           updatedAt: Value(now),
         ),
       );
+    });
+  }
+
+  /// Hapus seluruh data lokal, termasuk kategori & settings.
+  ///
+  /// Dipakai saat user menghapus akun: setelah data cloud dihapus, perangkat
+  /// tidak boleh menyisakan salinan data lama.
+  Future<void> clearAllLocalData() async {
+    await db.transaction(() async {
+      await db.delete(db.transactions).go();
+      await db.delete(db.budgets).go();
+      await db.delete(db.goals).go();
+      await db.delete(db.categories).go();
+      await db.delete(db.appSettings).go();
     });
   }
 }

@@ -28,6 +28,8 @@ class TransactionRepository {
             categoryId: categoryId,
             date: date,
             note: Value(note),
+            updatedAt: Value(DateTime.now()),
+            syncStatus: const Value('local'),
           ),
         );
     return id;
@@ -39,10 +41,12 @@ class TransactionRepository {
     final DateTime start = DateTime(year, month, 1);
     final DateTime end = DateTime(year, month + 1, 1);
     return (db.select(db.transactions)
-          ..where((t) =>
-              t.deletedAt.isNull() &
-              t.date.isBiggerOrEqualValue(start) &
-              t.date.isSmallerThanValue(end),)
+          ..where(
+            (t) =>
+                t.deletedAt.isNull() &
+                t.date.isBiggerOrEqualValue(start) &
+                t.date.isSmallerThanValue(end),
+          )
           ..orderBy([(t) => OrderingTerm.desc(t.date)]))
         .get();
   }
@@ -58,10 +62,12 @@ class TransactionRepository {
     final DateTime start = DateTime(year, month, 1);
     final DateTime end = DateTime(year, month + 1, 1);
     return (db.select(db.transactions)
-          ..where((t) =>
-              t.deletedAt.isNull() &
-              t.date.isBiggerOrEqualValue(start) &
-              t.date.isSmallerThanValue(end),)
+          ..where(
+            (t) =>
+                t.deletedAt.isNull() &
+                t.date.isBiggerOrEqualValue(start) &
+                t.date.isSmallerThanValue(end),
+          )
           ..orderBy([(t) => OrderingTerm.desc(t.date)]))
         .watch();
   }
@@ -92,6 +98,7 @@ class TransactionRepository {
         note: Value(note),
         updatedAt: Value(DateTime.now()),
         deletedAt: const Value(null),
+        syncStatus: const Value('local'),
       ),
     );
   }
@@ -99,11 +106,22 @@ class TransactionRepository {
   // === DELETE (soft delete) ===
 
   Future<void> softDelete(String id) {
+    final DateTime now = DateTime.now();
     return (db.update(db.transactions)..where((t) => t.id.equals(id))).write(
       TransactionsCompanion(
-        deletedAt: Value(DateTime.now()),
+        deletedAt: Value(now),
+        updatedAt: Value(now),
         syncStatus: const Value('pendingDelete'),
       ),
     );
+  }
+
+  /// Semua baris transaksi (termasuk tombstone) untuk sync.
+  Future<List<TransactionRow>> allForSync() {
+    return db.select(db.transactions).get();
+  }
+
+  Future<void> upsertFromSync(TransactionsCompanion row) {
+    return db.into(db.transactions).insertOnConflictUpdate(row);
   }
 }

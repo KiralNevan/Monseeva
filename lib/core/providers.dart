@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/database/app_database.dart';
 import '../data/models.dart';
@@ -8,10 +9,41 @@ import '../data/repositories/category_repository.dart';
 import '../data/repositories/goal_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/transaction_repository.dart';
+import 'backend/auth_service.dart';
+import 'backend/backend_config.dart';
+import 'backend/supabase_sync_api.dart';
+import 'backend/sync_service.dart';
 
 /// Single instance database.
 final Provider<AppDatabase> databaseProvider = Provider<AppDatabase>((ref) {
   return AppDatabase();
+});
+
+/// Auth service. Nonaktif kalau Supabase tidak dikonfigurasi.
+final Provider<AuthService> authServiceProvider = Provider<AuthService>((ref) {
+  if (!BackendConfig.isAvailable) return const DisabledAuthService();
+  return SupabaseAuthService(Supabase.instance.client);
+});
+
+/// User yang sedang login (null = mode lokal).
+final StreamProvider<AppUser?> authStateProvider = StreamProvider<AppUser?>(
+  (ref) => ref.watch(authServiceProvider).authStateChanges,
+);
+
+/// Apakah build ini punya konfigurasi backend.
+final Provider<bool> backendConfiguredProvider = Provider<bool>((ref) {
+  return ref.watch(authServiceProvider).isConfigured;
+});
+
+/// Service sync (null kalau backend tidak aktif).
+final Provider<SyncService?> syncServiceProvider =
+    Provider<SyncService?>((ref) {
+  if (!BackendConfig.isAvailable) return null;
+  return SyncService(
+    db: ref.watch(databaseProvider),
+    api: SupabaseSyncApi(Supabase.instance.client),
+    settings: ref.watch(settingsRepositoryProvider),
+  );
 });
 
 /// Repository transaksi.
@@ -65,7 +97,13 @@ final StreamProvider<bool> onboardedProvider = StreamProvider<bool>((ref) {
 /// Di web (preview): di-override jadi no-op.
 final Provider<Future<void> Function()> bootstrapProvider =
     Provider<Future<void> Function()>((ref) {
-  return () => ref.read(categoryRepositoryProvider).seedDefaultsIfEmpty();
+  return () async {
+    final CategoryRepository categories = ref.read(categoryRepositoryProvider);
+    final BudgetRepository budgets = ref.read(budgetRepositoryProvider);
+    await categories.seedDefaultsIfEmpty();
+    await categories.normalizeDefaultCategoryIds();
+    await budgets.normalizeBudgetIds();
+  };
 });
 
 /// Daftar kategori aktif (untuk pilihan input & budget).

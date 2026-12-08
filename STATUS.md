@@ -2,7 +2,7 @@
 
 Dokumen ini mencatat pembagian phase kerja dan status aktual (jujur, terverifikasi).
 
-Terakhir diverifikasi: `flutter test` **64/64 lulus**, `dart analyze` **0 error / 0 warning / 0 info**. Build AAB release **sukses** (53,8 MB, `versionName 1.2.0`, `versionCode 3`, `targetSdk 36`). Catatan: build di mesin ini memakai **debug signing** karena `key.properties`/keystore tidak ikut repo; untuk Play Store pasang upload key.
+Terakhir diverifikasi: `flutter test` **77/77 lulus**, `dart analyze` **0 error / 0 warning / 0 info**. Build AAB release **sukses** (56,7 MB, `versionName 1.3.0`, `versionCode 4`, `targetSdk 36`, izin INTERNET ada). Catatan: build di mesin ini memakai **debug signing** karena `key.properties`/keystore tidak ikut repo; untuk Play Store pasang upload key.
 
 ---
 
@@ -137,6 +137,32 @@ Fokus: menutup celah yang menghalangi aplikasi dijual, sebelum fitur iklan.
 **Sisa untuk siap jual (belum):** pengingat harian, ikon/splash, tanggal
 transaksi bisa diubah, UI kelola kategori custom, AdMob + premium bebas iklan,
 kebijakan privasi, dan Play listing.
+
+---
+
+## Phase 7 — Backend Sync Supabase (FONDASI SELESAI, UJI E2E BELUM)
+
+- **Skema lokal v3** — kolom `updatedAt`/`deletedAt`/`syncStatus` untuk
+  kategori & budget; budget hapus menjadi soft delete; migrasi v1→v3.
+- **ID deterministik** — kategori default & budget memakai UUIDv5 agar dua
+  perangkat tidak membuat duplikat; data lama dinormalisasi saat bootstrap.
+- **Supabase** — `supabase/migrations/20261208000000_init.sql` (tabel + RLS +
+  index), Edge Function `delete-account`, dan panduan `supabase/README.md`.
+- **Auth** — login/daftar email-password lewat `AuthService`; layar
+  Pengaturan → Akun & Sinkronisasi; logout & hapus akun.
+- **Sync engine** — full sync dua arah (pull → merge LWW → push), tombstone,
+  normalisasi kategori/budget, penanda `syncStatus`, dan proteksi akun berbeda.
+- **Test** — `sync_service_test.dart` (6 skenario), `account_screen_test.dart`,
+  migrasi v1→v3, ID deterministik, soft delete budget.
+- **Privasi** — draft `PRIVACY.md`; perlu diisi kontak dan di-host.
+- **Verifikasi:** `flutter test` 77/77 lulus; `dart analyze` 0 issue.
+- **Build:** `flutter build appbundle --release` sukses →
+  `build/app/outputs/bundle/release/app-release.aab` (56,7 MB),
+  `versionName 1.3.0`, `versionCode 4`, `targetSdk 36`.
+
+**Belum:** buat project Supabase nyata, jalankan SQL, deploy Edge Function,
+uji dua perangkat dengan `--dart-define`, lalu finalisasi Data Safety Play.
+Versi naik ke **1.3.0+4**.
 
 ---
 

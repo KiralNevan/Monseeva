@@ -45,6 +45,8 @@ class GoalRepository {
             deadline: Value(deadline),
             icon: Value(icon),
             color: Value(color),
+            updatedAt: Value(DateTime.now()),
+            syncStatus: const Value('local'),
           ),
         );
     return id;
@@ -74,6 +76,7 @@ class GoalRepository {
         icon: icon == null ? const Value.absent() : Value(icon),
         color: color == null ? const Value.absent() : Value(color),
         updatedAt: Value(DateTime.now()),
+        syncStatus: const Value('local'),
       ),
     );
   }
@@ -89,6 +92,7 @@ class GoalRepository {
       GoalsCompanion(
         savedAmount: Value(next < 0 ? 0 : next),
         updatedAt: Value(DateTime.now()),
+        syncStatus: const Value('local'),
       ),
     );
   }
@@ -102,5 +106,14 @@ class GoalRepository {
         updatedAt: Value(DateTime.now()),
       ),
     );
+  }
+
+  /// Semua baris goal (termasuk tombstone) untuk sync.
+  Future<List<GoalRow>> allForSync() {
+    return db.select(db.goals).get();
+  }
+
+  Future<void> upsertFromSync(GoalsCompanion row) {
+    return db.into(db.goals).insertOnConflictUpdate(row);
   }
 }

@@ -10,17 +10,71 @@ class CategoryRepository {
 
   CategoryRepository(this.db);
 
+  static const String _idNamespace = 'https://monseeva.app';
+
+  /// ID deterministik untuk kategori bawaan supaya dua perangkat yang
+  /// sinkron tidak membuat kategori default ganda.
+  static String defaultCategoryId(String slug) {
+    return _uuid.v5(Namespace.url.value, '$_idNamespace/category/$slug');
+  }
+
   static const List<Map<String, String>> _defaults = [
-    {'name': 'Makan/Minum', 'icon': '🍜', 'color': '#F2B84B'},
-    {'name': 'Transport', 'icon': '🚌', 'color': '#4C6FFF'},
-    {'name': 'Kos/Kontrakan', 'icon': '🏠', 'color': '#8B7CF6'},
-    {'name': 'Kuota/Internet', 'icon': '📱', 'color': '#3FB984'},
-    {'name': 'Kebutuhan Kuliah', 'icon': '📚', 'color': '#F0679E'},
-    {'name': 'Nongkrong', 'icon': '☕', 'color': '#E07A5F'},
-    {'name': 'Laundry', 'icon': '👕', 'color': '#4CC9F0'},
-    {'name': 'Kesehatan', 'icon': '💊', 'color': '#1DD1A1'},
-    {'name': 'Lain-lain', 'icon': '⚪', 'color': '#9CA3AF'},
     {
+      'slug': 'makan-minum',
+      'name': 'Makan/Minum',
+      'icon': '🍜',
+      'color': '#F2B84B',
+    },
+    {
+      'slug': 'transport',
+      'name': 'Transport',
+      'icon': '🚌',
+      'color': '#4C6FFF',
+    },
+    {
+      'slug': 'kos-kontrakan',
+      'name': 'Kos/Kontrakan',
+      'icon': '🏠',
+      'color': '#8B7CF6',
+    },
+    {
+      'slug': 'kuota-internet',
+      'name': 'Kuota/Internet',
+      'icon': '📱',
+      'color': '#3FB984',
+    },
+    {
+      'slug': 'kebutuhan-kuliah',
+      'name': 'Kebutuhan Kuliah',
+      'icon': '📚',
+      'color': '#F0679E',
+    },
+    {
+      'slug': 'nongkrong',
+      'name': 'Nongkrong',
+      'icon': '☕',
+      'color': '#E07A5F',
+    },
+    {
+      'slug': 'laundry',
+      'name': 'Laundry',
+      'icon': '👕',
+      'color': '#4CC9F0',
+    },
+    {
+      'slug': 'kesehatan',
+      'name': 'Kesehatan',
+      'icon': '💊',
+      'color': '#1DD1A1',
+    },
+    {
+      'slug': 'lain-lain',
+      'name': 'Lain-lain',
+      'icon': '⚪',
+      'color': '#9CA3AF',
+    },
+    {
+      'slug': 'uang-saku',
       'name': 'Uang Saku',
       'icon': '💰',
       'color': '#3FB984',
@@ -50,6 +104,106 @@ class CategoryRepository {
     await _insertDefault(incomeDefault);
   }
 
+  /// Pindahkan kategori default lama (UUID acak) ke ID deterministik.
+  ///
+  /// Referensi transaksi & budget ikut dipindahkan, lalu baris lama
+  /// di-soft-delete. Dipanggil saat bootstrap dan sebelum sync pertama.
+  Future<void> normalizeDefaultCategoryIds() async {
+    for (final Map<String, String> def in _defaults) {
+      final String stableId = defaultCategoryId(def['slug']!);
+      final List<CategoryRow> rows = await (db.select(db.categories)
+            ..where(
+              (c) =>
+                  c.name.equals(def['name']!) &
+                  c.isDefault.equals(true) &
+                  c.id.equals(stableId).not(),
+            ))
+          .get();
+      for (final CategoryRow row in rows) {
+        await _remapCategory(row, stableId);
+      }
+    }
+  }
+
+  Future<void> _remapCategory(CategoryRow old, String stableId) async {
+    await db.transaction(() async {
+      final DateTime now = DateTime.now();
+      final CategoryRow? stable = await (db.select(db.categories)
+            ..where((c) => c.id.equals(stableId)))
+          .getSingleOrNull();
+
+      await (db.update(db.transactions)
+            ..where((t) => t.categoryId.equals(old.id)))
+          .write(
+        TransactionsCompanion(
+          categoryId: Value(stableId),
+          updatedAt: Value(now),
+          syncStatus: const Value('local'),
+        ),
+      );
+
+      final List<BudgetRow> oldBudgets = await (db.select(db.budgets)
+            ..where((b) => b.categoryId.equals(old.id)))
+          .get();
+      for (final BudgetRow budget in oldBudgets) {
+        final BudgetRow? conflict = await (db.select(db.budgets)
+              ..where(
+                (b) =>
+                    b.categoryId.equals(stableId) &
+                    b.year.equals(budget.year) &
+                    b.month.equals(budget.month),
+              ))
+            .getSingleOrNull();
+        if (conflict != null) {
+          if (conflict.deletedAt != null && budget.deletedAt == null) {
+            await (db.update(db.budgets)
+                  ..where((b) => b.id.equals(conflict.id)))
+                .write(
+              BudgetsCompanion(
+                amount: Value(budget.amount),
+                deletedAt: const Value(null),
+                updatedAt: Value(now),
+                syncStatus: const Value('local'),
+              ),
+            );
+          }
+          await (db.delete(db.budgets)..where((b) => b.id.equals(budget.id)))
+              .go();
+        } else {
+          await (db.update(db.budgets)..where((b) => b.id.equals(budget.id)))
+              .write(
+            BudgetsCompanion(
+              categoryId: Value(stableId),
+              updatedAt: Value(now),
+              syncStatus: const Value('local'),
+            ),
+          );
+        }
+      }
+
+      if (stable == null) {
+        await (db.update(db.categories)..where((c) => c.id.equals(old.id)))
+            .write(
+          CategoriesCompanion(
+            id: Value(stableId),
+            updatedAt: Value(now),
+            syncStatus: const Value('local'),
+          ),
+        );
+      } else {
+        await (db.update(db.categories)..where((c) => c.id.equals(old.id)))
+            .write(
+          CategoriesCompanion(
+            isArchived: const Value(true),
+            deletedAt: Value(now),
+            updatedAt: Value(now),
+            syncStatus: const Value('pendingDelete'),
+          ),
+        );
+      }
+    });
+  }
+
   Future<void> _insertDefaults(List<Map<String, String>> defaults) {
     return db.batch((Batch batch) {
       for (final Map<String, String> cat in defaults) {
@@ -64,12 +218,14 @@ class CategoryRepository {
 
   CategoriesCompanion _companionFor(Map<String, String> cat) {
     return CategoriesCompanion.insert(
-      id: _uuid.v4(),
+      id: defaultCategoryId(cat['slug']!),
       name: cat['name']!,
       icon: cat['icon']!,
       color: cat['color']!,
       type: Value(cat['type'] ?? 'expense'),
       isDefault: const Value(true),
+      updatedAt: Value(DateTime.now()),
+      syncStatus: const Value('local'),
     );
   }
 
@@ -77,14 +233,18 @@ class CategoryRepository {
     final Expression<int> expr = db.categories.id.count();
     final query = db.selectOnly(db.categories)
       ..addColumns([expr])
-      ..where(db.categories.type.equals(type));
+      ..where(
+        db.categories.type.equals(type) & db.categories.deletedAt.isNull(),
+      );
     final row = await query.getSingle();
     return row.read(expr) ?? 0;
   }
 
   Future<int> categoriesCount() async {
     final Expression<int> expr = db.categories.id.count();
-    final query = db.selectOnly(db.categories)..addColumns([expr]);
+    final query = db.selectOnly(db.categories)
+      ..addColumns([expr])
+      ..where(db.categories.deletedAt.isNull());
     final row = await query.getSingle();
     return row.read(expr) ?? 0;
   }
@@ -94,7 +254,7 @@ class CategoryRepository {
     bool includeArchived = false,
   }) {
     final SimpleSelectStatement<$CategoriesTable, CategoryRow> q =
-        db.select(db.categories);
+        db.select(db.categories)..where((c) => c.deletedAt.isNull());
     if (!includeArchived) {
       q.where((c) => c.isArchived.equals(false));
     }
@@ -110,7 +270,7 @@ class CategoryRepository {
     bool includeArchived = false,
   }) {
     final SimpleSelectStatement<$CategoriesTable, CategoryRow> q =
-        db.select(db.categories);
+        db.select(db.categories)..where((c) => c.deletedAt.isNull());
     if (!includeArchived) {
       q.where((c) => c.isArchived.equals(false));
     }
@@ -135,13 +295,29 @@ class CategoryRepository {
             icon: icon,
             color: color,
             type: Value(type),
+            updatedAt: Value(DateTime.now()),
+            syncStatus: const Value('local'),
           ),
         );
     return id;
   }
 
   Future<void> archive(String id) {
-    return (db.update(db.categories)..where((c) => c.id.equals(id)))
-        .write(const CategoriesCompanion(isArchived: Value(true)));
+    return (db.update(db.categories)..where((c) => c.id.equals(id))).write(
+      CategoriesCompanion(
+        isArchived: const Value(true),
+        updatedAt: Value(DateTime.now()),
+        syncStatus: const Value('local'),
+      ),
+    );
+  }
+
+  /// Semua baris kategori (termasuk tombstone) untuk sync.
+  Future<List<CategoryRow>> allForSync() {
+    return db.select(db.categories).get();
+  }
+
+  Future<void> upsertFromSync(CategoriesCompanion row) {
+    return db.into(db.categories).insertOnConflictUpdate(row);
   }
 }

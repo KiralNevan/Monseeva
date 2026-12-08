@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monseeva/data/database/app_database.dart';
@@ -40,6 +41,56 @@ void main() {
       firstRows.where((c) => c.type == 'income').single.name,
       'Uang Saku',
     );
+  });
+
+  test('kategori default memakai id deterministik', () async {
+    await cats.seedDefaultsIfEmpty();
+    final CategoryRow food =
+        (await cats.all()).firstWhere((c) => c.name == 'Makan/Minum');
+    expect(
+      food.id,
+      CategoryRepository.defaultCategoryId('makan-minum'),
+    );
+
+    final AppDatabase secondDb =
+        AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(secondDb.close);
+    final CategoryRepository secondCats = CategoryRepository(secondDb);
+    await secondCats.seedDefaultsIfEmpty();
+    final CategoryRow secondFood =
+        (await secondCats.all()).firstWhere((c) => c.name == 'Makan/Minum');
+    expect(secondFood.id, food.id);
+  });
+
+  test('normalisasi kategori default lama memindahkan transaksi', () async {
+    const String oldId = 'old-food-id';
+    await db.into(db.categories).insert(
+          CategoriesCompanion.insert(
+            id: oldId,
+            name: 'Makan/Minum',
+            icon: '🍜',
+            color: '#F2B84B',
+            isDefault: const Value(true),
+          ),
+        );
+    await tx.create(
+      type: 'expense',
+      amount: 10000,
+      categoryId: oldId,
+      date: DateTime.now(),
+    );
+
+    await cats.normalizeDefaultCategoryIds();
+
+    final String stableId = CategoryRepository.defaultCategoryId('makan-minum');
+    final CategoryRow? stable = await (db.select(db.categories)
+          ..where((c) => c.id.equals(stableId)))
+        .getSingleOrNull();
+    expect(stable, isNotNull);
+    expect(stable!.name, 'Makan/Minum');
+    expect((await tx.all()).single.categoryId, stableId);
+    // Kategori lama tidak lagi dipakai.
+    expect((await cats.all()).length, 1);
   });
 
   test('seed menambahkan kategori pemasukan untuk database lama', () async {
@@ -188,6 +239,54 @@ void main() {
       month: 1,
     );
     expect((await budgets.byMonth(2025, 1)), isEmpty);
+  });
+
+  test('budget: removeBudget melakukan soft delete', () async {
+    await cats.seedDefaultsIfEmpty();
+    final CategoryRow cat = (await cats.all()).first;
+
+    await budgets.setBudget(
+      categoryId: cat.id,
+      amount: 500000,
+      year: 2026,
+      month: 1,
+    );
+    await budgets.removeBudget(cat.id, 2026, 1);
+
+    expect((await budgets.byMonth(2026, 1)), isEmpty);
+    final List<BudgetRow> raw = await db.select(db.budgets).get();
+    expect(raw.single.deletedAt, isNotNull);
+    expect(raw.single.syncStatus, 'pendingDelete');
+  });
+
+  test('budget: id deterministik dan stabil setelah hapus', () async {
+    await cats.seedDefaultsIfEmpty();
+    final CategoryRow cat = (await cats.all()).first;
+
+    await budgets.setBudget(
+      categoryId: cat.id,
+      amount: 100000,
+      year: 2026,
+      month: 2,
+    );
+    final BudgetRow first = (await db.select(db.budgets).get()).single;
+    expect(
+      first.id,
+      BudgetRepository.canonicalId(cat.id, 2026, 2),
+    );
+
+    await budgets.removeBudget(cat.id, 2026, 2);
+    await budgets.setBudget(
+      categoryId: cat.id,
+      amount: 200000,
+      year: 2026,
+      month: 2,
+    );
+
+    final BudgetRow second = (await db.select(db.budgets).get()).single;
+    expect(second.id, first.id);
+    expect(second.deletedAt, isNull);
+    expect(second.amount, 200000);
   });
 
   test('budget: removeBudget menghapus baris spesifik', () async {

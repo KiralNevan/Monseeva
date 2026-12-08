@@ -2,15 +2,19 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monseeva/data/database/app_database.dart';
+import 'package:monseeva/data/repositories/budget_repository.dart';
+import 'package:monseeva/data/repositories/category_repository.dart';
 import 'package:monseeva/data/repositories/goal_repository.dart';
 import 'package:monseeva/data/repositories/transaction_repository.dart';
 
-/// Migrasi v1 -> v2 harus menambah tabel `goals` tanpa menghilangkan data lama.
+/// Migrasi v1 -> v3 harus menambah tabel goals + kolom sync tanpa
+/// menghilangkan data lama.
 ///
-/// Kita simulasikan DB versi 1 (schema lama tanpa goals) lalu membuka
-/// [AppDatabase] di atasnya; onUpgrade seharusnya menjalankan createTable(goals).
+/// Kita simulasikan DB versi 1 (schema lama tanpa goals/kolom sync) lalu
+/// membuka [AppDatabase] di atasnya; onUpgrade harus menjalankan semua
+/// langkah migrasi.
 void main() {
-  test('migrasi v1 -> v2 menambah tabel goals & menyimpan data lama', () async {
+  test('migrasi v1 -> v3 menambah goals & kolom sync', () async {
     final QueryExecutor executor = NativeDatabase.memory(
       setup: (database) {
         // Replika schema v1: categories, transactions, budgets, app_settings.
@@ -80,6 +84,20 @@ void main() {
         await TransactionRepository(migrated).all();
     expect(oldTx.length, 1);
     expect(oldTx.single.amount, 25000);
+
+    // Kolom sync baru terisi default.
+    final List<CategoryRow> oldCategories =
+        await CategoryRepository(migrated).all();
+    expect(oldCategories.single.syncStatus, 'local');
+
+    final BudgetRepository budgets = BudgetRepository(migrated);
+    await budgets.setBudget(
+      categoryId: 'c1',
+      amount: 100000,
+      year: 2026,
+      month: 1,
+    );
+    expect((await budgets.byMonth(2026, 1)).single.syncStatus, 'local');
 
     // Tabel goals sudah ada & bisa dipakai.
     final GoalRepository goals = GoalRepository(migrated);
