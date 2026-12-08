@@ -11,6 +11,8 @@ class SettingsRepository {
   /// Kunci pengaturan yang dipakai aplikasi.
   static const String keyThemeMode = 'theme_mode';
   static const String keyOnboarded = 'onboarded';
+  static const String keySyncUserId = 'sync_user_id';
+  static const String keyLastSyncAt = 'last_sync_at';
 
   /// Ambil nilai (null kalau belum pernah diset).
   Future<String?> get(String key) async {

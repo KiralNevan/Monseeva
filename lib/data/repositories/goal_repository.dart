@@ -107,4 +107,13 @@ class GoalRepository {
       ),
     );
   }
+
+  /// Semua baris goal (termasuk tombstone) untuk sync.
+  Future<List<GoalRow>> allForSync() {
+    return db.select(db.goals).get();
+  }
+
+  Future<void> upsertFromSync(GoalsCompanion row) {
+    return db.into(db.goals).insertOnConflictUpdate(row);
+  }
 }

@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'core/backend/auth_service.dart';
 import 'core/backend/backend_config.dart';
+import 'core/backend/sync_service.dart';
+import 'core/providers.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode_provider.dart';
 import 'features/onboarding/onboarding_gate.dart';
@@ -39,6 +42,19 @@ class _MonseevaAppState extends ConsumerState<MonseevaApp> {
   void initState() {
     super.initState();
     _loadTheme();
+    _syncOnStartup();
+  }
+
+  /// Sync diam-diam saat app dibuka kalau user sudah login.
+  Future<void> _syncOnStartup() async {
+    final SyncService? sync = ref.read(syncServiceProvider);
+    final AppUser? user = ref.read(authServiceProvider).currentUser;
+    if (sync == null || user == null) return;
+    try {
+      await sync.sync(userId: user.id);
+    } catch (_) {
+      // Sync gagal saat startup tidak boleh menghalangi pemakaian offline.
+    }
   }
 
   /// Muat tema tersimpan dari database setelah frame pertama.

@@ -11,6 +11,8 @@ import '../data/repositories/settings_repository.dart';
 import '../data/repositories/transaction_repository.dart';
 import 'backend/auth_service.dart';
 import 'backend/backend_config.dart';
+import 'backend/supabase_sync_api.dart';
+import 'backend/sync_service.dart';
 
 /// Single instance database.
 final Provider<AppDatabase> databaseProvider = Provider<AppDatabase>((ref) {
@@ -31,6 +33,17 @@ final StreamProvider<AppUser?> authStateProvider = StreamProvider<AppUser?>(
 /// Apakah build ini punya konfigurasi backend.
 final Provider<bool> backendConfiguredProvider = Provider<bool>((ref) {
   return ref.watch(authServiceProvider).isConfigured;
+});
+
+/// Service sync (null kalau backend tidak aktif).
+final Provider<SyncService?> syncServiceProvider =
+    Provider<SyncService?>((ref) {
+  if (!BackendConfig.isAvailable) return null;
+  return SyncService(
+    db: ref.watch(databaseProvider),
+    api: SupabaseSyncApi(Supabase.instance.client),
+    settings: ref.watch(settingsRepositoryProvider),
+  );
 });
 
 /// Repository transaksi.

@@ -115,4 +115,13 @@ class TransactionRepository {
       ),
     );
   }
+
+  /// Semua baris transaksi (termasuk tombstone) untuk sync.
+  Future<List<TransactionRow>> allForSync() {
+    return db.select(db.transactions).get();
+  }
+
+  Future<void> upsertFromSync(TransactionsCompanion row) {
+    return db.into(db.transactions).insertOnConflictUpdate(row);
+  }
 }

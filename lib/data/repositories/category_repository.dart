@@ -311,4 +311,13 @@ class CategoryRepository {
       ),
     );
   }
+
+  /// Semua baris kategori (termasuk tombstone) untuk sync.
+  Future<List<CategoryRow>> allForSync() {
+    return db.select(db.categories).get();
+  }
+
+  Future<void> upsertFromSync(CategoriesCompanion row) {
+    return db.into(db.categories).insertOnConflictUpdate(row);
+  }
 }

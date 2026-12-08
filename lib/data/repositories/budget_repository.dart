@@ -195,4 +195,31 @@ class BudgetRepository {
       }
     }
   }
+
+  /// Semua baris budget (termasuk tombstone) untuk sync.
+  Future<List<BudgetRow>> allForSync() {
+    return db.select(db.budgets).get();
+  }
+
+  Future<void> upsertFromSync(BudgetsCompanion row) async {
+    final String id = row.id.value;
+    final String categoryId = row.categoryId.value;
+    final int year = row.year.value;
+    final int month = row.month.value;
+
+    final BudgetRow? conflict = await (db.select(db.budgets)
+          ..where(
+            (b) =>
+                b.categoryId.equals(categoryId) &
+                b.year.equals(year) &
+                b.month.equals(month) &
+                b.id.equals(id).not(),
+          ))
+        .getSingleOrNull();
+    if (conflict != null) {
+      await (db.delete(db.budgets)..where((b) => b.id.equals(conflict.id)))
+          .go();
+    }
+    await db.into(db.budgets).insertOnConflictUpdate(row);
+  }
 }
